@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sfondo sfumato blu per l'header delle schermate -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:startColor="#1E6FD9"
+        android:endColor="#12457F"
+        android:angle="315" />
+</shape>

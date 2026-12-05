@@ -1,2 +1,6 @@
 .gradle/
 *.apk
+app/build/
+build.log
+build*.log
+local.properties

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Filtro dispositivi per la SM-T300i (Star Micronics).
-     idProduct 0x542F = SM-T300i su USB; il Bluetooth SPP viene invece risolto
-     via StarIOPort/PortInfo dall'indirizzo MAC salvato nelle preferenze. -->
-<resources>
-    <usb-device vendor-id="1289" product-id="21551" /> <!-- Star Micronics SM-T300i -->
-</resources>

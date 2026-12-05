@@ -49,6 +49,12 @@
             <!-- L'ACTION_SEND è gestito dalla SharePrintActivity dedicata -->
         </activity>
 
+        <!-- Impostazioni: selezione stampante, test connessione, logo header -->
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title" />
+
         <!-- ===== Servizio di stampa di sistema (android.printservice.PrintService) =====
              L'app compare così tra le stampanti nel menu "Stampa…" delle altre app. -->
         <service

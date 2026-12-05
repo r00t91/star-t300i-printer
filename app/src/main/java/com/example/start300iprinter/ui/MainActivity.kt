@@ -2,13 +2,11 @@ package com.example.start300iprinter.ui
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.widget.ArrayAdapter
-import android.widget.Toast
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -16,21 +14,14 @@ import androidx.lifecycle.lifecycleScope
 import com.example.start300iprinter.R
 import com.example.start300iprinter.data.SettingsRepository
 import com.example.start300iprinter.databinding.ActivityMainBinding
-import com.example.start300iprinter.databinding.DialogPrinterSelectionBinding
 import com.example.start300iprinter.printer.PrintFormatter
 import com.example.start300iprinter.printer.StarPrinterHelper
 import kotlinx.coroutines.launch
 
 /**
- * Schermata principale:
- *  - selezione/salvataggio stampante Bluetooth (paired + scansione)
- *  - gestione logo header (scegli / sostituisci / rimuovi, anteprima)
- *  - test connessione con scontrino di prova a 576 dot
- *  - stampa di testo libero formattato (font, dimensione, grassetto,
- *    corsivo, sottolineato, allineamento) con anteprima raster a 576 px
- *
- * Tutti gli errori (BT spento, stampante offline, carta esaurita, permessi
- * negati) vengono mostrati come Toast/dialoghi chiari senza mai crashare.
+ * Pagina principale moderna: editor di testo formattato + anteprima di stampa.
+ * Selezione stampante, test e logo header vivono nella SettingsActivity dedicata.
+ * Il motore di comunicazione (StarPrinterHelper) NON è stato modificato.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -41,7 +32,10 @@ class MainActivity : AppCompatActivity() {
     private val fonts = PrintFormatter.FontFamily.entries.toTypedArray()
     private val sizes = PrintFormatter.SizeScale.entries.toTypedArray()
 
-    // ---------- Permesso runtime ----------
+    private val settingsLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { refreshPrinterStatus() }
+
     private val requiredPermissions = arrayOf(
         Manifest.permission.BLUETOOTH_CONNECT,
         Manifest.permission.BLUETOOTH_SCAN,
@@ -51,19 +45,8 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
-        val denied = grants.filterValues { !it }.keys
-        if (denied.isNotEmpty()) {
-            toast(getString(R.string.err_no_perm))
-        } else {
-            refreshPrinterStatus()
-        }
-    }
-
-    // ---------- Picker logo dalla galleria ----------
-    private val logoPicker = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        if (uri != null) importLogo(uri)
+        if (grants.filterValues { !it }.keys.isNotEmpty()) toast(getString(R.string.err_no_perm))
+        else refreshPrinterStatus()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,37 +57,27 @@ class MainActivity : AppCompatActivity() {
         repo = SettingsRepository(this)
         helper = StarPrinterHelper(this)
 
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.title = getString(R.string.app_name)
+
         requestNeededPermissions()
 
         setupSpinner(binding.spFont, fonts.map { getStringForFont(it) })
         setupSpinner(binding.spSize, sizes.map { getStringForSize(it) })
 
-        // ----- Stampante -----
-        binding.btnSelectPrinter.setOnClickListener { showPrinterSelectionDialog() }
-
-        // ----- Logo -----
-        binding.btnChooseLogo.setOnClickListener { logoPicker.launch("image/*") }
-        binding.btnRemoveLogo.setOnClickListener {
-            repo.deleteLogo()
-            refreshLogoPreview()
-            toast("Logo rimosso")
+        // ----- Impostazioni (stampante + test + logo) -----
+        binding.btnSettings.setOnClickListener {
+            settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
         }
-        // v1.13: ripristina il logo header di default distribuito nell'APK
-        binding.btnRestoreDefaultLogo.setOnClickListener {
-            repo.restoreDefaultLogo()
-            refreshLogoPreview()
-            toast("Logo di default ripristinato")
+        binding.tvPrinterStatus.setOnClickListener {
+            settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
         }
-
-        // ----- Test -----
-        binding.btnTestPrint.setOnClickListener { runPrint(busyText = "Test in corso…") { helper.printTestTicket() } }
 
         // ----- Anteprima / Stampa testo -----
         binding.btnPreview.setOnClickListener { renderPreview() }
         binding.btnPrint.setOnClickListener { printFormattedText() }
 
         refreshPrinterStatus()
-        refreshLogoPreview()
     }
 
     // ==================================================================
@@ -112,22 +85,15 @@ class MainActivity : AppCompatActivity() {
     // ==================================================================
 
     private fun hasBluetoothPermissions(): Boolean =
-        requiredPermissions.all {
-            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
-        } || (
-            // POST_NOTIFICATIONS opzionale: non blocca la stampa
-            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
-        )
+        ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
+        ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
 
     private fun requestNeededPermissions() {
-        if (!hasBluetoothPermissions()) {
-            permissionLauncher.launch(requiredPermissions)
-        }
+        if (!hasBluetoothPermissions()) permissionLauncher.launch(requiredPermissions)
     }
 
     // ==================================================================
-    //  Selezione stampante
+    //  Stato stampante (banner)
     // ==================================================================
 
     private fun refreshPrinterStatus() {
@@ -135,125 +101,13 @@ class MainActivity : AppCompatActivity() {
         binding.tvPrinterStatus.text = if (printer == null) {
             getString(R.string.no_printer_selected)
         } else {
-            // Mostra anche lo stato di associazione Bluetooth per diagnosticare
-            // subito un eventuale "Failed to open port" (stampante non associata).
             val state = when (helper.checkBondState(printer.macAddress)) {
                 "bonded" -> "✔ associata"
-                "not-paired" -> "⚠ NON ASSOCIATA: associarla nelle impostazioni Bluetooth!"
+                "not-paired" -> "⚠ NON ASSOCIATA: aprirò le impostazioni Bluetooth!"
                 "bt-off" -> "⚠ Bluetooth spento"
                 else -> "⚠ MAC non valido: riselezionare la stampante"
             }
-            "${getString(R.string.printer_saved, printer.name, printer.macAddress)}\n Stato: $state"
-        }
-    }
-
-    private fun showPrinterSelectionDialog() {
-        if (!helper.isBluetoothEnabled()) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.err_bt_off)
-                .setMessage("Attivare il Bluetooth per cercare e connettere la SM-T300i.")
-                .setPositiveButton("Attiva Bluetooth") { _, _ ->
-                    startActivity(helper.bluetoothEnableIntent())
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-            return
-        }
-        if (!hasBluetoothPermissions()) {
-            requestNeededPermissions()
-            return
-        }
-
-        val dlgBinding = DialogPrinterSelectionBinding.inflate(LayoutInflater.from(this))
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_select_printer)
-            .setView(dlgBinding.root)
-            .create()
-
-        // Dispositivi già associati (paired) — mostrati di default
-        val paired = helper.getPairedPrinters()
-        val pairedAdapter = ArrayAdapter(
-            this, android.R.layout.simple_list_item_1,
-            paired.map { "${it.name}\n${it.macAddress}" }
-        )
-        dlgBinding.lvPaired.adapter = pairedAdapter
-        dlgBinding.lvPaired.setOnItemClickListener { _, _, position, _ ->
-            saveAndFinish(dialog, paired[position])
-        }
-        if (paired.isEmpty()) {
-            dlgBinding.tvScanStatus.text = getString(R.string.no_paired)
-        }
-
-        // Scansione opzionale di nuove stampanti Star via StarIOPort
-        dlgBinding.btnScan.setOnClickListener {
-            dlgBinding.tvScanStatus.text = getString(R.string.scanning)
-            lifecycleScope.launch {
-                val found = helper.searchPrinters(timeoutSeconds = 5)
-                val names = found.map { "${it.modelName ?: "Star"}\n${it.macAddress}" }
-                dlgBinding.lvScanned.adapter = ArrayAdapter(
-                    this@MainActivity, android.R.layout.simple_list_item_1, names
-                )
-                dlgBinding.lvScanned.setOnItemClickListener { _, _, position, _ ->
-                    val p = found[position]
-                    saveAndFinish(dialog, SettingsRepository.PrinterInfo(
-                        name = p.modelName ?: "Star Printer",
-                        macAddress = p.macAddress
-                    ))
-                }
-                dlgBinding.tvScanStatus.text =
-                    if (found.isEmpty()) getString(R.string.scan_none) else getString(R.string.scan_results)
-            }
-        }
-
-        dlgBinding.btnBtSettings.setOnClickListener {
-            startActivity(helper.systemBluetoothSettingsIntent())
-        }
-
-        dialog.show()
-    }
-
-    private fun saveAndFinish(dialog: AlertDialog, info: SettingsRepository.PrinterInfo) {
-        repo.savePrinter(info)
-        refreshPrinterStatus()
-        toast(getString(R.string.printer_saved, info.name, info.macAddress))
-        dialog.dismiss()
-    }
-
-    // ==================================================================
-    //  Logo header
-    // ==================================================================
-
-    private fun importLogo(uri: Uri) {
-        try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                val bmp = android.graphics.BitmapFactory.decodeStream(input)
-                if (bmp == null) {
-                    toast("Impossibile decodificare l'immagine")
-                    return
-                }
-                repo.setLogo(bmp)
-                refreshLogoPreview()
-                toast("Logo impostato (adattato a ${SettingsRepository.PRINT_WIDTH_DOTS} dot)")
-            }
-        } catch (t: Throwable) {
-            toast("Errore importazione logo: ${t.message}")
-        }
-    }
-
-    private fun refreshLogoPreview() {
-        val logo = repo.getLogo()
-        if (logo == null) {
-            binding.ivLogoPreview.visibility = android.view.View.GONE
-            binding.btnChooseLogo.text = getString(R.string.choose_logo)
-        } else {
-            binding.ivLogoPreview.setImageBitmap(logo)
-            binding.ivLogoPreview.visibility = android.view.View.VISIBLE
-            binding.btnChooseLogo.text = getString(R.string.modify_logo)
-        }
-        binding.tvLogoState.text = when {
-            logo == null -> getString(R.string.logo_none)
-            repo.isDefaultLogo() -> getString(R.string.logo_default)
-            else -> getString(R.string.logo_set)
+            "${printer.name} · $state"
         }
     }
 
@@ -270,9 +124,9 @@ class MainActivity : AppCompatActivity() {
         return PrintFormatter.TextStyle(
             family = fonts[binding.spFont.selectedItemPosition.coerceAtLeast(0)],
             size = sizes[binding.spSize.selectedItemPosition.coerceAtLeast(0)],
-            bold = binding.cbBold.isChecked,
-            italic = binding.cbItalic.isChecked,
-            underline = binding.cbUnderline.isChecked,
+            bold = binding.tbBold.isChecked,
+            italic = binding.tbItalic.isChecked,
+            underline = binding.tbUnderline.isChecked,
             align = align
         )
     }
@@ -287,11 +141,11 @@ class MainActivity : AppCompatActivity() {
             null
         }
         if (bmp == null) {
-            binding.ivPreview.visibility = android.view.View.GONE
-            toast("Nessun contenuto da anteprimere")
+            binding.svPreview.visibility = View.GONE
+            if (text.isNotBlank()) toast("Nessun contenuto da anteprimere")
         } else {
             binding.ivPreview.setImageBitmap(bmp)
-            binding.ivPreview.visibility = android.view.View.VISIBLE
+            binding.svPreview.visibility = View.VISIBLE
         }
         return bmp
     }
@@ -312,24 +166,24 @@ class MainActivity : AppCompatActivity() {
     private fun runPrint(busyText: String, block: suspend () -> StarPrinterHelper.PrintResult) {
         if (repo.getSavedPrinter() == null) {
             toast(getString(R.string.err_no_printer))
-            showPrinterSelectionDialog()
+            openSettings()
             return
         }
         if (!hasBluetoothPermissions()) {
             requestNeededPermissions()
             return
         }
-        binding.progress.visibility = android.view.View.VISIBLE
+        binding.progress.visibility = View.VISIBLE
         binding.tvBusy.text = busyText
-        binding.tvBusy.visibility = android.view.View.VISIBLE
+        binding.tvBusy.visibility = View.VISIBLE
         lifecycleScope.launch {
             val result = try {
                 block()
             } catch (t: Throwable) {
                 StarPrinterHelper.PrintResult.Error("Errore imprevisto: ${t.message ?: t.javaClass.simpleName}")
             }
-            binding.progress.visibility = android.view.View.GONE
-            binding.tvBusy.visibility = android.view.View.GONE
+            binding.progress.visibility = View.GONE
+            binding.tvBusy.visibility = View.GONE
             when (result) {
                 is StarPrinterHelper.PrintResult.Success ->
                     toast(getString(R.string.status_ok))
@@ -341,16 +195,20 @@ class MainActivity : AppCompatActivity() {
     private fun showError(message: String, retryable: Boolean) {
         if (!retryable) {
             toast(message)
-            showPrinterSelectionDialog()
+            openSettings()
             return
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.print_failed_notify_title)
             .setMessage("$message\n\nVuoi riprovare?")
-            .setPositiveButton("Riprova") { _, _ -> binding.btnTestPrint.callOnClick() }
-            .setNegativeButton("Seleziona stampante") { _, _ -> showPrinterSelectionDialog() }
+            .setPositiveButton("Riprova") { _, _ -> binding.btnPrint.callOnClick() }
+            .setNegativeButton("Apri impostazioni") { _, _ -> openSettings() }
             .setNeutralButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun openSettings() {
+        settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
     }
 
     // ==================================================================
@@ -374,5 +232,7 @@ class MainActivity : AppCompatActivity() {
         PrintFormatter.SizeScale.XLARGE -> getString(R.string.size_xlarge)
     }
 
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    private fun toast(msg: String) = android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show()
 }
+
+private typealias ArrayAdapter = android.widget.ArrayAdapter<String>
