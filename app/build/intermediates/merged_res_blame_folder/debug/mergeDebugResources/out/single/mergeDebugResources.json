@@ -1,0 +1,78 @@
+[
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/layout_activity_share_print.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/layout/activity_share_print.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/xml_printservice.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/xml/printservice.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-xxxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/layout_dialog_printer_selection.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/layout/dialog_printer_selection.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-xxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-xhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-mdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/layout_activity_main.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-xxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/xml_device_filter.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/xml/device_filter.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-xhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.example.start300iprinter.app-main-43:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-debug-41:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "com.example.start300iprinter.app-main-43:/mipmap-hdpi/ic_launcher_round.png"
+    }
+]
