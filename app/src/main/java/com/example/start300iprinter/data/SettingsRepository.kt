@@ -24,6 +24,10 @@ class SettingsRepository(context: Context) {
         private const val KEY_MODEL = "model"                  // es. "SM-T300i"
         private const val KEY_EMULATION = "emulation"           // es. "StarPRNT"
         private const val LOGO_FILE = "logo.png"
+        private const val KEY_LOGO_IS_DEFAULT = "logo_is_default"
+        // v1.13: logo header di default distribuito nell'APK (asset)
+        private const val DEFAULT_LOGO_ASSET = "header_default.png"
+        private const val LOGO_SEEDED_FLAG = "logo_seeded"
 
         /** Larghezza di stampa della SM-T300i con carta da 3 pollici */
         const val PRINT_WIDTH_DOTS = 576
@@ -95,10 +99,42 @@ class SettingsRepository(context: Context) {
 
     private val logoFile: File get() = File(appContext.filesDir, LOGO_FILE)
 
-    fun hasLogo(): Boolean = logoFile.exists()
+    /**
+     * v1.13: al primo avvio, se l'utente non ha ancora un logo, installa il
+     * logo header di default distribuito nell'APK (assets/header_default.png).
+     * Il comportamento successivo (modifica/eliminazione) resta invariato:
+     * setLogo sovrascrive, deleteLogo rimuove definitivamente (il default NON
+     * viene re-installato dopo una rimozione manuale, grazie al flag).
+     */
+    private fun seedDefaultLogoIfNeeded() {
+        if (logoFile.exists() || prefs.getBoolean(KEY_LOGO_IS_DEFAULT, false)) return
+        if (prefs.contains(LOGO_SEEDED_FLAG)) return
+        try {
+            appContext.assets.open(DEFAULT_LOGO_ASSET).use { input ->
+                val raw = BitmapFactory.decodeStream(input) ?: return
+                val scaled = ImageScale.fitWidth(raw, PRINT_WIDTH_DOTS)
+                val gray = ImageScale.toGrayscale(scaled)
+                logoFile.outputStream().use { out ->
+                    gray.compress(Bitmap.CompressFormat.PNG, 100, out)
+                }
+                if (scaled != gray) scaled.recycle()
+                if (raw != scaled) raw.recycle()
+                prefs.edit().putBoolean(KEY_LOGO_IS_DEFAULT, true)
+                    .putBoolean(LOGO_SEEDED_FLAG, true).apply()
+            }
+        } catch (_: Throwable) {
+            // asset assente o corrotto: nessuna azione, l'app funziona senza logo
+        }
+    }
+
+    fun hasLogo(): Boolean {
+        seedDefaultLogoIfNeeded()
+        return logoFile.exists()
+    }
 
     /** Restituisce il logo già scalato a max 576 px di larghezza (null se assente) */
     fun getLogo(): Bitmap? {
+        seedDefaultLogoIfNeeded()
         if (!logoFile.exists()) return null
         return try {
             val raw = BitmapFactory.decodeFile(logoFile.absolutePath) ?: return null
@@ -117,9 +153,24 @@ class SettingsRepository(context: Context) {
             gray.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
         if (scaled != gray) scaled.recycle()
+        // logo personalizzato dall'utente: non e' piu' quello di default
+        prefs.edit().putBoolean(KEY_LOGO_IS_DEFAULT, false)
+            .putBoolean(LOGO_SEEDED_FLAG, true).apply()
+    }
+
+    fun isDefaultLogo(): Boolean =
+        prefs.getBoolean(KEY_LOGO_IS_DEFAULT, false) && logoFile.exists()
+
+    /** v1.13: reinstalla il logo di default dall'asset dell'APK. */
+    fun restoreDefaultLogo() {
+        prefs.edit().remove(LOGO_SEEDED_FLAG).remove(KEY_LOGO_IS_DEFAULT).apply()
+        seedDefaultLogoIfNeeded()
     }
 
     fun deleteLogo() {
         if (logoFile.exists()) logoFile.delete()
+        // rimozione esplicita: impedire il re-seed del default
+        prefs.edit().putBoolean(KEY_LOGO_IS_DEFAULT, false)
+            .putBoolean(LOGO_SEEDED_FLAG, true).apply()
     }
 }

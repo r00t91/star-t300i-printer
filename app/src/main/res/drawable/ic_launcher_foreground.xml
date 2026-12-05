@@ -1,6 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo app v1.13: stampante blu con stella (stile logo Star Micronics). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#D32F2F" android:pathData="M54,22a32,32 0 1,0 0,64a32,32 0 1,0 0,-64z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M34,48h40v12h-40z"/>
+    <path android:fillColor="#1E6FD9"
+        android:pathData="M30,46 L78,46 A6,6 0 0 1 84,52 L84,72 A6,6 0 0 1 78,78 L30,78 A6,6 0 0 1 24,72 L24,52 A6,6 0 0 1 30,46 Z"/>
+    <path android:fillColor="#14508F"
+        android:pathData="M32,40 L76,40 A4,4 0 0 1 80,44 L80,46 L28,46 L28,44 A4,4 0 0 1 32,40 Z"/>
+    <path android:fillColor="#0E3A66"
+        android:pathData="M34,74 L74,74 L74,76 L34,76 Z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M38,26 L70,26 L70,42 L38,42 Z"/>
+    <path android:fillColor="#1E6FD9"
+        android:pathData="M42,30 h24 v2 h-24 z M42,35 h18 v2 h-18 z"/>
+    <path android:fillColor="#3D8BE8"
+        android:pathData="M32,52 L76,52 A3,3 0 0 1 79,55 L79,66 A3,3 0 0 1 76,69 L32,69 A3,3 0 0 1 29,66 L29,55 A3,3 0 0 1 32,52 Z"/>
+    <path android:fillColor="#9FC9FF"
+        android:pathData="M70,62 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,54 L56.645,59.646 L62.657,60.135 L58.094,64.104 L59.35,70.015 L54,67.2 L48.65,70.015 L49.906,64.104 L45.343,60.135 L51.355,59.646 Z"/>
 </vector>

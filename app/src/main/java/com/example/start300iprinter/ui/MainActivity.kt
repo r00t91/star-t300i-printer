@@ -89,6 +89,12 @@ class MainActivity : AppCompatActivity() {
             refreshLogoPreview()
             toast("Logo rimosso")
         }
+        // v1.13: ripristina il logo header di default distribuito nell'APK
+        binding.btnRestoreDefaultLogo.setOnClickListener {
+            repo.restoreDefaultLogo()
+            refreshLogoPreview()
+            toast("Logo di default ripristinato")
+        }
 
         // ----- Test -----
         binding.btnTestPrint.setOnClickListener { runPrint(busyText = "Test in corso…") { helper.printTestTicket() } }
@@ -243,6 +249,11 @@ class MainActivity : AppCompatActivity() {
             binding.ivLogoPreview.setImageBitmap(logo)
             binding.ivLogoPreview.visibility = android.view.View.VISIBLE
             binding.btnChooseLogo.text = getString(R.string.modify_logo)
+        }
+        binding.tvLogoState.text = when {
+            logo == null -> getString(R.string.logo_none)
+            repo.isDefaultLogo() -> getString(R.string.logo_default)
+            else -> getString(R.string.logo_set)
         }
     }
 
