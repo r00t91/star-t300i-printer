@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.example.start300iprinter.app-mergeDebugResources-40:/layout/activity_main.xml",
+        "source": "com.example.start300iprinter.app-main-43:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-mergeDebugResources-40:/layout/activity_share_print.xml",
+        "source": "com.example.start300iprinter.app-main-43:/layout/activity_share_print.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-mergeDebugResources-40:/layout/dialog_printer_selection.xml",
+        "source": "com.example.start300iprinter.app-main-43:/layout/dialog_printer_selection.xml"
+    }
+]

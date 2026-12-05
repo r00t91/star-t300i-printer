@@ -1,0 +1,115 @@
+package com.example.start300iprinter.data
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import java.io.File
+
+/**
+ * Repository impostazioni basato su SharedPreferences + file interno per il logo.
+ *
+ * - Stampante selezionata: nome, MAC, porta StarPRNT ("Bluetooth;", model, emulation)
+ * - Logo header: bitmap salvato in filesDir/logo.png (576 px di larghezza max)
+ */
+class SettingsRepository(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    companion object {
+        private const val PREFS_NAME = "star_t300i_settings"
+        private const val KEY_PRINTER_NAME = "printer_name"
+        private const val KEY_PRINTER_MAC = "printer_mac"
+        private const val KEY_PORT_NAME = "port_name"          // es. "Bluetooth;"
+        private const val KEY_MODEL = "model"                  // es. "SM-T300i"
+        private const val KEY_EMULATION = "emulation"           // es. "StarPRNT"
+        private const val LOGO_FILE = "logo.png"
+
+        /** Larghezza di stampa della SM-T300i con carta da 3 pollici */
+        const val PRINT_WIDTH_DOTS = 576
+    }
+
+    data class PrinterInfo(
+        val name: String,
+        val macAddress: String,
+        // NOTA: la porta Bluetooth dell'SDK StarIO si chiama "BT:", NON
+        // "Bluetooth;" (quello è il formato di un'altra SDK). Con "Bluetooth;"
+        // StarIOPort.getPort non riconosce il tipo di porta e fallisce sempre
+        // con "Failed to open port".
+        val portName: String = "BT:",
+        val model: String = "SM-T300i",
+        // FIX: la SM-T300i di fabbrica emula StarLine. "StarPRNT" produceva
+        // comandi raster non riconosciuti -> stampa incomprensibile.
+        val emulation: String = "StarLine"
+    )
+
+    // ---------- Stampante ----------
+
+    fun getSavedPrinter(): PrinterInfo? {
+        val mac = prefs.getString(KEY_PRINTER_MAC, null) ?: return null
+        val name = prefs.getString(KEY_PRINTER_NAME, mac) ?: mac
+        // Migrazione: le versioni precedenti salvavano una porta errata
+        // ("Bluetooth;" o "Bluetooth"), non riconosciuta dall'SDK StarIO.
+        // Qualsiasi valore non valido viene normalizzato a "BT:".
+        val storedPort = prefs.getString(KEY_PORT_NAME, "BT:") ?: "BT:"
+        val portName = if (storedPort.startsWith("BT:", ignoreCase = true)) storedPort else "BT:"
+        // Migrazione: le versioni precedenti salvavano "StarPRNT", che sulla
+        // SM-T300i (emulazione reale StarLine) genera caratteri spazzatura.
+        val storedEmu = prefs.getString(KEY_EMULATION, "StarLine") ?: "StarLine"
+        val emulation = if (storedEmu == "StarPRNT") "StarLine" else storedEmu
+        return PrinterInfo(
+            name = name,
+            macAddress = mac,
+            portName = portName,
+            model = prefs.getString(KEY_MODEL, "SM-T300i") ?: "SM-T300i",
+            emulation = emulation
+        )
+    }
+
+    fun savePrinter(info: PrinterInfo) {
+        prefs.edit()
+            .putString(KEY_PRINTER_NAME, info.name)
+            .putString(KEY_PRINTER_MAC, info.macAddress)
+            .putString(KEY_PORT_NAME, info.portName)
+            .putString(KEY_MODEL, info.model)
+            .putString(KEY_EMULATION, info.emulation)
+            .apply()
+    }
+
+    fun clearPrinter() = prefs.edit()
+        .remove(KEY_PRINTER_NAME).remove(KEY_PRINTER_MAC)
+        .remove(KEY_PORT_NAME).remove(KEY_MODEL).remove(KEY_EMULATION)
+        .apply()
+
+    // ---------- Logo header ----------
+
+    private val logoFile: File get() = File(appContext.filesDir, LOGO_FILE)
+
+    fun hasLogo(): Boolean = logoFile.exists()
+
+    /** Restituisce il logo già scalato a max 576 px di larghezza (null se assente) */
+    fun getLogo(): Bitmap? {
+        if (!logoFile.exists()) return null
+        return try {
+            val raw = BitmapFactory.decodeFile(logoFile.absolutePath) ?: return null
+            ImageScale.fitWidth(raw, PRINT_WIDTH_DOTS)
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** Salva un nuovo logo (dalla galleria), convertendolo in scala di grigi e
+     *  adattandolo alla larghezza di 576 punti. */
+    fun setLogo(source: Bitmap) {
+        val scaled = ImageScale.fitWidth(source, PRINT_WIDTH_DOTS)
+        val gray = ImageScale.toGrayscale(scaled)
+        logoFile.outputStream().use { out ->
+            gray.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        if (scaled != gray) scaled.recycle()
+    }
+
+    fun deleteLogo() {
+        if (logoFile.exists()) logoFile.delete()
+    }
+}
