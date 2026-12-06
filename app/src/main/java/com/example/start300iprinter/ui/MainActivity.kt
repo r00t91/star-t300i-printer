@@ -218,7 +218,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupSpinner(spinner: android.widget.Spinner, items: List<String>) {
         // v1.15/v1.16: adapter custom con testo scuro leggibile su sfondo bianco
         // (l'adapter di sistema usava un grigio quasi illeggibile).
-        val adapter = object : ArrayAdapter<String>(this, R.layout.item_spinner, items) {
+        val adapter = object : android.widget.ArrayAdapter<String>(this, R.layout.item_spinner, items) {
             override fun getDropDownView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
                 val v = super.getDropDownView(position, convertView, parent)
                 (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
@@ -243,5 +243,3 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(msg: String) = android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show()
 }
-
-private typealias ArrayAdapter = android.widget.ArrayAdapter<String>
