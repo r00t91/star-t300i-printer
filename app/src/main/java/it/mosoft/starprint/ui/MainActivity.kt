@@ -1,4 +1,4 @@
-package com.example.start300iprinter.ui
+package it.mosoft.starprint.ui
 
 import android.Manifest
 import android.app.AlertDialog
@@ -11,11 +11,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.start300iprinter.R
-import com.example.start300iprinter.data.SettingsRepository
-import com.example.start300iprinter.databinding.ActivityMainBinding
-import com.example.start300iprinter.printer.PrintFormatter
-import com.example.start300iprinter.printer.StarPrinterHelper
+import it.mosoft.starprint.R
+import it.mosoft.starprint.data.SettingsRepository
+import it.mosoft.starprint.databinding.ActivityMainBinding
+import it.mosoft.starprint.printer.PrintFormatter
+import it.mosoft.starprint.printer.StarPrinterHelper
 import kotlinx.coroutines.launch
 
 /**
@@ -218,7 +218,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupSpinner(spinner: android.widget.Spinner, items: List<String>) {
         // v1.15/v1.16: adapter custom con testo scuro leggibile su sfondo bianco
         // (l'adapter di sistema usava un grigio quasi illeggibile).
-        val adapter = object : ArrayAdapter<String>(this, R.layout.item_spinner, items) {
+        val adapter = object : android.widget.ArrayAdapter<String>(this, R.layout.item_spinner, items) {
             override fun getDropDownView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
                 val v = super.getDropDownView(position, convertView, parent)
                 (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
@@ -244,4 +244,4 @@ class MainActivity : AppCompatActivity() {
     private fun toast(msg: String) = android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show()
 }
 
-private typealias ArrayAdapter = android.widget.ArrayAdapter<String>
+

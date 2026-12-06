@@ -1,4 +1,4 @@
-package com.example.start300iprinter.ui
+package it.mosoft.starprint.ui
 
 import android.app.AlertDialog
 import android.graphics.BitmapFactory
@@ -8,11 +8,11 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.example.start300iprinter.R
-import com.example.start300iprinter.data.SettingsRepository
-import com.example.start300iprinter.databinding.ActivitySharePrintBinding
-import com.example.start300iprinter.printer.PrintFormatter
-import com.example.start300iprinter.printer.StarPrinterHelper
+import it.mosoft.starprint.R
+import it.mosoft.starprint.data.SettingsRepository
+import it.mosoft.starprint.databinding.ActivitySharePrintBinding
+import it.mosoft.starprint.printer.PrintFormatter
+import it.mosoft.starprint.printer.StarPrinterHelper
 import kotlinx.coroutines.launch
 
 /**
@@ -46,26 +46,25 @@ class SharePrintActivity : AppCompatActivity() {
         val intent = intent ?: run { finish(); return }
 
         val mime = intent.type.orEmpty()
+        // FIX v1.18: l'anteprima condivide ora ESATTAMENTE lo stesso bitmap che
+        // verrà inviato alla stampante (stesso pattern della stampa testo in
+        // MainActivity, che funziona): logo renderizzato nel bitmap con
+        // withLogo=false. In v1.16/v1.17 l'anteprima era generata senza logo e
+        // il motore anteponeva una copia separata: l'utente non vedeva l'header
+        // nell'anteprima e, con bitmap molto alti (logo + foto), la seconda
+        // conversione raster nel motore poteva eccedere i limiti di memoria
+        // dell'SDK → stampa non emessa nonostante il link Bluetooth attivo.
+        val logo = try { repo.getLogo() } catch (_: Throwable) { null }
         printable = when {
             mime == "text/plain" || intent.getStringExtra(android.content.Intent.EXTRA_TEXT) != null -> {
                 val text = intent.getStringExtra(android.content.Intent.EXTRA_TEXT).orEmpty()
-                // FIX v1.16: anteprima SENZA logo; l'header viene aggiunto dal
-                // motore di stampa (withLogo = true), stesso percorso delle
-                // stampe funzionanti. Evita duplicazioni del logo e flussi
-                // senza header quando il seed del default non è ancora avvenuto.
-                PrintFormatter.renderText(
-                    text,
-                    PrintFormatter.TextStyle(),
-                    null
-                )
+                PrintFormatter.renderText(text, PrintFormatter.TextStyle(), logo)
             }
             mime.startsWith("image/") -> {
                 val uri =
                     intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, Uri::class.java)
                 if (uri == null) null else loadBitmap(uri)?.let { src ->
-                    // Anteprima solo l'immagine adattata; il logo di testata è
-                    // gestito centralmente da StarPrinterHelper in fase di stampa.
-                    PrintFormatter.fitImage(src)
+                    composeWithLogo(PrintFormatter.fitImage(src), logo)
                 }
             }
             else -> null
@@ -88,6 +87,25 @@ class SharePrintActivity : AppCompatActivity() {
         null
     }
 
+    /**
+     * v1.18: compone logo (se presente) sopra l'immagine adattata in un unico
+     * bitmap 576px, con la stessa tecnica di PrintFormatter.renderText: così
+     * anteprima e stampa usano lo stesso identico bitmap (withLogo=false).
+     */
+    private fun composeWithLogo(image: android.graphics.Bitmap, logo: android.graphics.Bitmap?): android.graphics.Bitmap {
+        if (logo == null) return image
+        val gap = 8
+        val out = android.graphics.Bitmap.createBitmap(
+            PrintFormatter.WIDTH, logo.height + gap + image.height,
+            android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(out)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        canvas.drawBitmap(logo, (PrintFormatter.WIDTH - logo.width) / 2f, 0f, null)
+        canvas.drawBitmap(image, 0f, (logo.height + gap).toFloat(), null)
+        return out
+    }
+
     private fun sendToPrinter() {
         val bmp = printable ?: run { toast("Nessun contenuto da stampare"); return }
         if (repo.getSavedPrinter() == null) {
@@ -100,16 +118,15 @@ class SharePrintActivity : AppCompatActivity() {
         binding.btnSharePrint.isEnabled = false
         lifecycleScope.launch {
             val result = try {
-                // FIX v1.16: prima qui c'era printBitmaps(withLogo = false) e il
-                // logo veniva incorporato solo se repo.getLogo() != null. Se il
-                // seed del default non era ancora avvenuto (condivisione arrivata
-                // prima del primo avvio completo dell'app), il flusso senza header
-                // partiva comunque ma in alcuni casi la stampa non veniva emessa.
-                // Ora l'anteprima è sempre generata SENZA logo e la striscia viene
-                // passata al motore di stampa con withLogo = true: è il motore
-                // (invariato, same codepath delle stampe funzionanti) ad anteporre
-                // l'header quando presente, esattamente come per il testo formattato.
-                helper.printBitmaps(listOf(bmp), withLogo = true)
+                // FIX v1.18: il bitmap inviato alla stampante è ESATTAMENTE
+                // quello mostrato in anteprima (logo già composto nel bitmap,
+                // se presente), con withLogo=false — identico al percorso della
+                // stampa testo formattato (MainActivity) che ha sempre
+                // funzionato. In v1.16/v1.17 qui c'era withLogo=true: il motore
+                // aggiungeva una copia separata del logo, non visibile in
+                // anteprima e causa di flussi raster più lunghi del previsto
+                // nelle condivisioni con foto + header.
+                helper.printBitmaps(listOf(bmp), withLogo = false)
             } catch (t: Throwable) {
                 StarPrinterHelper.PrintResult.Error("Errore imprevisto: ${t.message}")
             }

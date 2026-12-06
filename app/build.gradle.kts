@@ -16,15 +16,15 @@ plugins {
 }
 
 android {
-    namespace = "com.example.start300iprinter"
+    namespace = "it.mosoft.starprint"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.start300iprinter"
+        applicationId = "it.mosoft.starprint"
         minSdk = 31
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.16"
+        versionCode = 18
+        versionName = "1.18"
     }
 
     buildTypes {

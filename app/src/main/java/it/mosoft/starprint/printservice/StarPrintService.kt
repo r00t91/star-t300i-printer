@@ -1,4 +1,4 @@
-package com.example.start300iprinter.printservice
+package it.mosoft.starprint.printservice
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -17,9 +17,9 @@ import android.printservice.PrintJob
 import android.printservice.PrintService
 import android.printservice.PrinterDiscoverySession
 import android.util.Log
-import com.example.start300iprinter.R
-import com.example.start300iprinter.data.SettingsRepository
-import com.example.start300iprinter.ui.MainActivity
+import it.mosoft.starprint.R
+import it.mosoft.starprint.data.SettingsRepository
+import it.mosoft.starprint.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -163,7 +163,7 @@ class StarPrintService : PrintService() {
 
     private fun isBluetoothReady(): Boolean =
         try {
-            com.example.start300iprinter.printer.StarPrinterHelper(this).isBluetoothEnabled()
+            it.mosoft.starprint.printer.StarPrinterHelper(this).isBluetoothEnabled()
         } catch (_: Throwable) {
             false
         }

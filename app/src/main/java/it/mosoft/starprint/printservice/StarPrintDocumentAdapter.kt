@@ -1,4 +1,4 @@
-package com.example.start300iprinter.printservice
+package it.mosoft.starprint.printservice
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -6,9 +6,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import com.example.start300iprinter.data.SettingsRepository
-import com.example.start300iprinter.printer.PrintFormatter
-import com.example.start300iprinter.printer.StarPrinterHelper
+import it.mosoft.starprint.data.SettingsRepository
+import it.mosoft.starprint.printer.PrintFormatter
+import it.mosoft.starprint.printer.StarPrinterHelper
 import java.io.File
 import java.io.FileOutputStream
 

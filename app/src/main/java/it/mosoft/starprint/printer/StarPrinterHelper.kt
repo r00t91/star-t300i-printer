@@ -1,4 +1,4 @@
-package com.example.start300iprinter.printer
+package it.mosoft.starprint.printer
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -9,8 +9,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.provider.Settings
 import android.util.Log
-import com.example.start300iprinter.data.ImageScale
-import com.example.start300iprinter.data.SettingsRepository
+import it.mosoft.starprint.data.ImageScale
+import it.mosoft.starprint.data.SettingsRepository
 import com.starmicronics.stario.PortInfo
 import com.starmicronics.stario.StarIOPort
 import com.starmicronics.stario.StarIOPortException

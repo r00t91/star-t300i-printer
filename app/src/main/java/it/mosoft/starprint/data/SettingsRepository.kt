@@ -1,4 +1,4 @@
-package com.example.start300iprinter.data
+package it.mosoft.starprint.data
 
 import android.content.Context
 import android.graphics.Bitmap

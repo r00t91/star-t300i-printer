@@ -1,4 +1,4 @@
-package com.example.start300iprinter.ui
+package it.mosoft.starprint.ui
 
 import android.Manifest
 import android.app.AlertDialog
@@ -11,10 +11,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.start300iprinter.R
-import com.example.start300iprinter.data.SettingsRepository
-import com.example.start300iprinter.databinding.ActivitySettingsBinding
-import com.example.start300iprinter.printer.StarPrinterHelper
+import it.mosoft.starprint.R
+import it.mosoft.starprint.data.SettingsRepository
+import it.mosoft.starprint.databinding.ActivitySettingsBinding
+import it.mosoft.starprint.printer.StarPrinterHelper
 import kotlinx.coroutines.launch
 
 /**
