@@ -44,36 +44,28 @@ class SharePrintActivity : AppCompatActivity() {
 
     private fun buildPreviewFromIntent() {
         val intent = intent ?: run { finish(); return }
-        val logo = repo.getLogo()
 
         val mime = intent.type.orEmpty()
         printable = when {
             mime == "text/plain" || intent.getStringExtra(android.content.Intent.EXTRA_TEXT) != null -> {
                 val text = intent.getStringExtra(android.content.Intent.EXTRA_TEXT).orEmpty()
+                // FIX v1.16: anteprima SENZA logo; l'header viene aggiunto dal
+                // motore di stampa (withLogo = true), stesso percorso delle
+                // stampe funzionanti. Evita duplicazioni del logo e flussi
+                // senza header quando il seed del default non è ancora avvenuto.
                 PrintFormatter.renderText(
                     text,
                     PrintFormatter.TextStyle(),
-                    logo
+                    null
                 )
             }
             mime.startsWith("image/") -> {
                 val uri =
                     intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, Uri::class.java)
                 if (uri == null) null else loadBitmap(uri)?.let { src ->
-                    val strip = PrintFormatter.fitImage(src)
-                    // Prepend logo header se presente
-                    if (logo != null) {
-                        val combined = android.graphics.Bitmap.createBitmap(
-                            PrintFormatter.WIDTH, logo.height + strip.height + 8,
-                            android.graphics.Bitmap.Config.ARGB_8888
-                        )
-                        val canvas = android.graphics.Canvas(combined)
-                        canvas.drawColor(android.graphics.Color.WHITE)
-                        canvas.drawBitmap(logo, (PrintFormatter.WIDTH - logo.width) / 2f, 4f, null)
-                        canvas.drawBitmap(strip, 0f, logo.height + 4f, null)
-                        strip.recycle()
-                        combined
-                    } else strip
+                    // Anteprima solo l'immagine adattata; il logo di testata è
+                    // gestito centralmente da StarPrinterHelper in fase di stampa.
+                    PrintFormatter.fitImage(src)
                 }
             }
             else -> null
@@ -108,7 +100,16 @@ class SharePrintActivity : AppCompatActivity() {
         binding.btnSharePrint.isEnabled = false
         lifecycleScope.launch {
             val result = try {
-                helper.printBitmaps(listOf(bmp), withLogo = false) // logo già nell'anteprima
+                // FIX v1.16: prima qui c'era printBitmaps(withLogo = false) e il
+                // logo veniva incorporato solo se repo.getLogo() != null. Se il
+                // seed del default non era ancora avvenuto (condivisione arrivata
+                // prima del primo avvio completo dell'app), il flusso senza header
+                // partiva comunque ma in alcuni casi la stampa non veniva emessa.
+                // Ora l'anteprima è sempre generata SENZA logo e la striscia viene
+                // passata al motore di stampa con withLogo = true: è il motore
+                // (invariato, same codepath delle stampe funzionanti) ad anteporre
+                // l'header quando presente, esattamente come per il testo formattato.
+                helper.printBitmaps(listOf(bmp), withLogo = true)
             } catch (t: Throwable) {
                 StarPrinterHelper.PrintResult.Error("Errore imprevisto: ${t.message}")
             }

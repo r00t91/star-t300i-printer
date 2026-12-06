@@ -27,7 +27,11 @@ class SettingsRepository(context: Context) {
         private const val KEY_LOGO_IS_DEFAULT = "logo_is_default"
         // v1.13: logo header di default distribuito nell'APK (asset)
         private const val DEFAULT_LOGO_ASSET = "header_default.png"
-        private const val LOGO_SEEDED_FLAG = "logo_seeded"
+        private const val LOGO_SEEDED_FLAG = "logo_seeded"          // legacy, non più usato per bloccare il seed
+        // v1.16: rimozione ESPLICITA del logo da parte dell'utente: unico modo
+        // per impedire il re-seed del default (prima bastava un flag scritto
+        // per errore e il logo restava null permanentemente).
+        private const val KEY_LOGO_USER_REMOVED = "logo_user_removed"
 
         /** Larghezza di stampa della SM-T300i con carta da 3 pollici */
         const val PRINT_WIDTH_DOTS = 576
@@ -107,8 +111,15 @@ class SettingsRepository(context: Context) {
      * viene re-installato dopo una rimozione manuale, grazie al flag).
      */
     private fun seedDefaultLogoIfNeeded() {
-        if (logoFile.exists() || prefs.getBoolean(KEY_LOGO_IS_DEFAULT, false)) return
-        if (prefs.contains(LOGO_SEEDED_FLAG)) return
+        // FIX v1.16: rimosso il controllo su LOGO_SEEDED_FLAG. In precedenza,
+        // se l'asset di default non poteva essere installato al primo avvio
+        // (es. condivisione Android che arriva PRIMA del seed, o flag scritto
+        // senza file), il logo restava null per sempre e la stampa condivisa
+        // senza header falliva silenziosamente. Ora il default viene (ri)creato
+        // ogni volta che manca il file, finché l'utente non lo elimina
+        // esplicitamente (deleteLogo scrive KEY_LOGO_USER_REMOVED).
+        if (logoFile.exists()) return
+        if (prefs.getBoolean(KEY_LOGO_USER_REMOVED, false)) return
         try {
             appContext.assets.open(DEFAULT_LOGO_ASSET).use { input ->
                 val raw = BitmapFactory.decodeStream(input) ?: return
@@ -163,14 +174,19 @@ class SettingsRepository(context: Context) {
 
     /** v1.13: reinstalla il logo di default dall'asset dell'APK. */
     fun restoreDefaultLogo() {
-        prefs.edit().remove(LOGO_SEEDED_FLAG).remove(KEY_LOGO_IS_DEFAULT).apply()
+        prefs.edit().remove(KEY_LOGO_USER_REMOVED).remove(LOGO_SEEDED_FLAG)
+            .remove(KEY_LOGO_IS_DEFAULT).apply()
         seedDefaultLogoIfNeeded()
     }
 
     fun deleteLogo() {
         if (logoFile.exists()) logoFile.delete()
-        // rimozione esplicita: impedire il re-seed del default
+        // FIX v1.16: la rimozione esplicita è l'UNICO modo per impedire il
+        // re-seed del default (prima bastava LOGO_SEEDED_FLAG scritto senza
+        // file — es. seed fallito al primo avvio — e il logo restava null
+        // per sempre, rompendo la stampa condivisa senza header).
         prefs.edit().putBoolean(KEY_LOGO_IS_DEFAULT, false)
-            .putBoolean(LOGO_SEEDED_FLAG, true).apply()
+            .putBoolean(LOGO_SEEDED_FLAG, true)
+            .putBoolean(KEY_LOGO_USER_REMOVED, true).apply()
     }
 }

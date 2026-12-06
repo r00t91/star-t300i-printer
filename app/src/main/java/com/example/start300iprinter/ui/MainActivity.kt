@@ -107,130 +107,7 @@ class MainActivity : AppCompatActivity() {
                 "bt-off" -> "⚠ Bluetooth spento"
                 else -> "⚠ MAC non valido: riselezionare la stampante"
             }
-            "${getString(R.string.printer_saved, printer.name, printer.macAddress)}\n Stato: $state"
-        }
-    }
-
-    private fun showPrinterSelectionDialog() {
-        if (!helper.isBluetoothEnabled()) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.err_bt_off)
-                .setMessage("Attivare il Bluetooth per cercare e connettere la SM-T300i.")
-                .setPositiveButton("Attiva Bluetooth") { _, _ ->
-                    startActivity(helper.bluetoothEnableIntent())
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-            return
-        }
-        if (!hasBluetoothPermissions()) {
-            requestNeededPermissions()
-            return
-        }
-
-        val dlgBinding = DialogPrinterSelectionBinding.inflate(LayoutInflater.from(this))
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_select_printer)
-            .setView(dlgBinding.root)
-            .create()
-
-        // Dispositivi già associati (paired) — mostrati di default
-        val paired = helper.getPairedPrinters()
-        // v1.15: testo scuro leggibile su sfondo bianco del dialog
-        val pairedAdapter = object : ArrayAdapter<String>(
-            this, android.R.layout.simple_list_item_1,
-            paired.map { "${it.name}\n${it.macAddress}" }
-        ) {
-            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
-                val v = super.getView(position, convertView, parent)
-                (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
-                return v
-            }
-        }
-        dlgBinding.lvPaired.adapter = pairedAdapter
-        dlgBinding.lvPaired.setOnItemClickListener { _, _, position, _ ->
-            saveAndFinish(dialog, paired[position])
-        }
-        if (paired.isEmpty()) {
-            dlgBinding.tvScanStatus.text = getString(R.string.no_paired)
-        }
-
-        // Scansione opzionale di nuove stampanti Star via StarIOPort
-        dlgBinding.btnScan.setOnClickListener {
-            dlgBinding.tvScanStatus.text = getString(R.string.scanning)
-            lifecycleScope.launch {
-                val found = helper.searchPrinters(timeoutSeconds = 5)
-                val names = found.map { "${it.modelName ?: "Star"}\n${it.macAddress}" }
-                dlgBinding.lvScanned.adapter = object : ArrayAdapter<String>(
-                    this@MainActivity, android.R.layout.simple_list_item_1, names
-                ) {
-                    override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
-                        val v = super.getView(position, convertView, parent)
-                        (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
-                        return v
-                    }
-                }
-                dlgBinding.lvScanned.setOnItemClickListener { _, _, position, _ ->
-                    val p = found[position]
-                    saveAndFinish(dialog, SettingsRepository.PrinterInfo(
-                        name = p.modelName ?: "Star Printer",
-                        macAddress = p.macAddress
-                    ))
-                }
-                dlgBinding.tvScanStatus.text =
-                    if (found.isEmpty()) getString(R.string.scan_none) else getString(R.string.scan_results)
-            }
-        }
-
-        dlgBinding.btnBtSettings.setOnClickListener {
-            startActivity(helper.systemBluetoothSettingsIntent())
-        }
-
-        dialog.show()
-    }
-
-    private fun saveAndFinish(dialog: AlertDialog, info: SettingsRepository.PrinterInfo) {
-        repo.savePrinter(info)
-        refreshPrinterStatus()
-        toast(getString(R.string.printer_saved, info.name, info.macAddress))
-        dialog.dismiss()
-    }
-
-    // ==================================================================
-    //  Logo header
-    // ==================================================================
-
-    private fun importLogo(uri: Uri) {
-        try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                val bmp = android.graphics.BitmapFactory.decodeStream(input)
-                if (bmp == null) {
-                    toast("Impossibile decodificare l'immagine")
-                    return
-                }
-                repo.setLogo(bmp)
-                refreshLogoPreview()
-                toast("Logo impostato (adattato a ${SettingsRepository.PRINT_WIDTH_DOTS} dot)")
-            }
-        } catch (t: Throwable) {
-            toast("Errore importazione logo: ${t.message}")
-        }
-    }
-
-    private fun refreshLogoPreview() {
-        val logo = repo.getLogo()
-        if (logo == null) {
-            binding.ivLogoPreview.visibility = android.view.View.GONE
-            binding.btnChooseLogo.text = getString(R.string.choose_logo)
-        } else {
-            binding.ivLogoPreview.setImageBitmap(logo)
-            binding.ivLogoPreview.visibility = android.view.View.VISIBLE
-            binding.btnChooseLogo.text = getString(R.string.modify_logo)
-        }
-        binding.tvLogoState.text = when {
-            logo == null -> getString(R.string.logo_none)
-            repo.isDefaultLogo() -> getString(R.string.logo_default)
-            else -> getString(R.string.logo_set)
+            "${printer.name} · $state"
         }
     }
 
@@ -339,8 +216,8 @@ class MainActivity : AppCompatActivity() {
     // ==================================================================
 
     private fun setupSpinner(spinner: android.widget.Spinner, items: List<String>) {
-        // v1.15: adapter custom con testo scuro leggibile su sfondo bianco
-        // (l'adapter di sistema usava un grigio quasi illeggibile)
+        // v1.15/v1.16: adapter custom con testo scuro leggibile su sfondo bianco
+        // (l'adapter di sistema usava un grigio quasi illeggibile).
         val adapter = object : ArrayAdapter<String>(this, R.layout.item_spinner, items) {
             override fun getDropDownView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
                 val v = super.getDropDownView(position, convertView, parent)
