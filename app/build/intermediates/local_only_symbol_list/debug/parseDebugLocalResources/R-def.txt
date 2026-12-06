@@ -36,6 +36,7 @@ id tvScanStatus
 layout activity_main
 layout activity_share_print
 layout dialog_printer_selection
+layout item_spinner
 mipmap ic_launcher
 mipmap ic_launcher_round
 string add_printer
@@ -98,7 +99,11 @@ string size_xlarge
 string status_ok
 string test_connection
 string underline
+style FieldLabel
+style SecondaryInfo
 style SectionHeader
+style ThemeOverlay.StarT300i.Dialog
 style Theme.StarT300iPrinter
+style Theme.StarT300iPrinter.Share
 xml device_filter
 xml printservice

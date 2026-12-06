@@ -189,7 +189,7 @@ ADDED from /workspace/app/src/main/AndroidManifest.xml:68:9-83:20
 	android:exported
 		ADDED from /workspace/app/src/main/AndroidManifest.xml:70:13-36
 	android:theme
-		ADDED from /workspace/app/src/main/AndroidManifest.xml:72:13-58
+		ADDED from /workspace/app/src/main/AndroidManifest.xml:72:13-64
 	android:name
 		ADDED from /workspace/app/src/main/AndroidManifest.xml:69:13-50
 intent-filter#action:name:android.intent.action.SEND+category:name:android.intent.category.DEFAULT+data:mimeType:text/plain

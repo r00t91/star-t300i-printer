@@ -14,5 +14,9 @@
     {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-mergeReleaseResources-40:/layout/dialog_printer_selection.xml",
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/layout/dialog_printer_selection.xml"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-mergeReleaseResources-40:/layout/item_spinner.xml",
+        "source": "com.example.start300iprinter.app-main-42:/layout/item_spinner.xml"
     }
 ]

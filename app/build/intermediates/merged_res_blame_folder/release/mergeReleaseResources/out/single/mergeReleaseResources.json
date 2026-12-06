@@ -1,83 +1,15 @@
 [
     {
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/layout_dialog_printer_selection.xml.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/layout/dialog_printer_selection.xml"
+    },
+    {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-xhdpi_ic_launcher.png.flat",
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-xhdpi/ic_launcher.png"
     },
     {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/drawable_ic_launcher_foreground.xml.flat",
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/drawable/ic_launcher_foreground.xml"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-mdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-xhdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-hdpi_ic_launcher_round.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-hdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/layout_activity_main.xml.flat",
-        "source": "com.example.start300iprinter.app-main-42:/layout/activity_main.xml"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/drawable_ic_launcher_foreground.xml.flat",
-        "source": "com.example.start300iprinter.app-main-42:/drawable/ic_launcher_foreground.xml"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-xxxhdpi_ic_launcher.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-xxxhdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-anydpi-v26/ic_launcher.xml"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-hdpi_ic_launcher.png.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-hdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/layout_activity_main.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/layout/activity_main.xml"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-xxhdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-mdpi_ic_launcher.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-mdpi/ic_launcher.png"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-xxxhdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-anydpi-v26/ic_launcher_round.xml"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-mdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/xml_printservice.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/xml/printservice.xml"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-xhdpi_ic_launcher.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-xhdpi/ic_launcher.png"
-    },
-    {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-xxhdpi/ic_launcher_round.png"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/layout_dialog_printer_selection.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/layout/dialog_printer_selection.xml"
     },
     {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-mdpi_ic_launcher.png.flat",
@@ -92,12 +24,24 @@
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-xxhdpi/ic_launcher.png"
     },
     {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-xxhdpi_ic_launcher.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-xxhdpi/ic_launcher.png"
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-mdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "com.example.start300iprinter.app-release-41:/layout_activity_main.xml.flat",
+        "source": "com.example.start300iprinter.app-main-42:/layout/activity_main.xml"
     },
     {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-xxxhdpi_ic_launcher.png.flat",
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-hdpi/ic_launcher.png"
     },
     {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-hdpi_ic_launcher_round.png.flat",
@@ -112,6 +56,22 @@
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/drawable/ic_launcher_background.xml"
     },
     {
+        "merged": "com.example.start300iprinter.app-release-41:/layout_item_spinner.xml.flat",
+        "source": "com.example.start300iprinter.app-main-42:/layout/item_spinner.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/layout_activity_main.xml.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/layout/activity_main.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-xxhdpi/ic_launcher_round.png"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
         "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/xml_device_filter.xml.flat",
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/xml/device_filter.xml"
     },
@@ -120,7 +80,7 @@
         "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/mipmap-xhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "com.example.start300iprinter.app-release-41:/mipmap-hdpi_ic_launcher.png.flat",
-        "source": "com.example.start300iprinter.app-main-42:/mipmap-hdpi/ic_launcher.png"
+        "merged": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-release-41:/xml_printservice.xml.flat",
+        "source": "/root/.gradle/daemon/8.7/com.example.start300iprinter.app-main-42:/xml/printservice.xml"
     }
 ]

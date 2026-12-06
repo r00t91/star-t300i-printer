@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.example.start300iprinter"
-4    android:versionCode="13"
-5    android:versionName="1.13" >
+4    android:versionCode="15"
+5    android:versionName="1.15" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="31"
@@ -151,8 +151,8 @@
 98-->/workspace/app/src/main/AndroidManifest.xml:70:13-36
 99            android:label="@string/share_activity_label"
 99-->/workspace/app/src/main/AndroidManifest.xml:71:13-57
-100            android:theme="@style/Theme.StarT300iPrinter" >
-100-->/workspace/app/src/main/AndroidManifest.xml:72:13-58
+100            android:theme="@style/Theme.StarT300iPrinter.Share" >
+100-->/workspace/app/src/main/AndroidManifest.xml:72:13-64
 101            <intent-filter>
 101-->/workspace/app/src/main/AndroidManifest.xml:73:13-77:29
 102                <action android:name="android.intent.action.SEND" />

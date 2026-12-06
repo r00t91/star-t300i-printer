@@ -1,7 +1,37 @@
 <resources>
-    <style name="Theme.StarT300iPrinter" parent="Theme.Material3.DayNight.NoActionBar">
+    <!--
+      Accessibilità/leggibilità (v1.15):
+      - Tema principale (MainActivity, dialoghi): sfondo chiaro -> testi scuri ad alto contrasto.
+      - Tema scuro dedicato SOLO alla SharePrintActivity (anteprima contenuto condiviso,
+        sfondo nero): lì il testo grigio chiaro resta leggibile e va bene così.
+      Il motore di stampa/comunicazione Bluetooth non è stato toccato.
+    -->
+    <style name="Theme.StarT300iPrinter" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#1E6FD9</item>
-        <item name="colorSecondary">#757575</item>
+        <item name="colorSecondary">#4A6FA5</item>
+        <item name="colorOnSurface">#1A2433</item>
+        <item name="colorOnSurfaceVariant">#2C3E5C</item>
+        <item name="android:textColorPrimary">#1A2433</item>
+        <item name="android:textColorSecondary">#2C3E5C</item>
+        <item name="android:textColorHint">#5B6B85</item>
+        <item name="colorControlNormal">#2C3E5C</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StarT300i.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.StarT300i.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:textColorPrimary">#1A2433</item>
+        <item name="android:textColorSecondary">#2C3E5C</item>
+        <item name="colorOnSurface">#1A2433</item>
+        <item name="colorOnSurfaceVariant">#2C3E5C</item>
+    </style>
+
+    <!-- Tema scuro per la schermata di condivisione (sfondo nero): testo grigio chiaro OK -->
+    <style name="Theme.StarT300iPrinter.Share" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#1E6FD9</item>
+        <item name="android:windowBackground">#101418</item>
+        <item name="android:textColorPrimary">#E8EAED</item>
+        <item name="android:textColorSecondary">#B8C2D1</item>
+        <item name="android:textColorHint">#9AA7BC</item>
     </style>
 
     <style name="SectionHeader" parent="TextAppearance.Material3.TitleMedium">
@@ -10,5 +40,16 @@
         <item name="android:layout_marginTop">16dp</item>
         <item name="android:layout_marginBottom">4dp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#1A2433</item>
+    </style>
+
+    <!-- Etichette di sezione/campo su sfondo bianco -->
+    <style name="FieldLabel" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">#2C3E5C</item>
+    </style>
+
+    <!-- Testo secondario (MAC, dettagli) su sfondo bianco: leggibile ma meno pesante -->
+    <style name="SecondaryInfo" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">#44546E</item>
     </style>
 </resources>

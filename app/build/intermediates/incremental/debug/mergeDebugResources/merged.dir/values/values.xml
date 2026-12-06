@@ -5642,6 +5642,9 @@
     <style name="CardView.Light">
         <item name="cardBackgroundColor">@color/cardview_light_background</item>
     </style>
+    <style name="FieldLabel" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">#2C3E5C</item>
+    </style>
     <style name="MaterialAlertDialog.Material3" parent="MaterialAlertDialog.MaterialComponents">
     <item name="backgroundTint">@macro/m3_comp_dialog_container_color</item>
     <item name="enforceMaterialTheme">true</item>
@@ -6106,12 +6109,16 @@
         <item name="android:paddingLeft">@dimen/abc_action_bar_overflow_padding_start_material</item>
         <item name="android:paddingRight">@dimen/abc_action_bar_overflow_padding_end_material</item>
     </style>
+    <style name="SecondaryInfo" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">#44546E</item>
+    </style>
     <style name="SectionHeader" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">16dp</item>
         <item name="android:layout_marginBottom">4dp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#1A2433</item>
     </style>
     <style name="ShapeAppearance.M3.Comp.Badge.Large.Shape" parent="ShapeAppearance.M3.Sys.Shape.Corner.Full"/>
     <style name="ShapeAppearance.M3.Comp.Badge.Shape" parent="ShapeAppearance.M3.Sys.Shape.Corner.Full"/>
@@ -6800,9 +6807,23 @@
     <item name="windowActionBar">false</item>
     <item name="windowNoTitle">true</item>
   </style>
-    <style name="Theme.StarT300iPrinter" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.StarT300iPrinter" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">#1E6FD9</item>
-        <item name="colorSecondary">#757575</item>
+        <item name="colorSecondary">#4A6FA5</item>
+        <item name="colorOnSurface">#1A2433</item>
+        <item name="colorOnSurfaceVariant">#2C3E5C</item>
+        <item name="android:textColorPrimary">#1A2433</item>
+        <item name="android:textColorSecondary">#2C3E5C</item>
+        <item name="android:textColorHint">#5B6B85</item>
+        <item name="colorControlNormal">#2C3E5C</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StarT300i.Dialog</item>
+    </style>
+    <style name="Theme.StarT300iPrinter.Share" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#1E6FD9</item>
+        <item name="android:windowBackground">#101418</item>
+        <item name="android:textColorPrimary">#E8EAED</item>
+        <item name="android:textColorSecondary">#B8C2D1</item>
+        <item name="android:textColorHint">#9AA7BC</item>
     </style>
     <style name="ThemeOverlay.AppCompat" parent="Base.ThemeOverlay.AppCompat"/>
     <style name="ThemeOverlay.AppCompat.ActionBar" parent="Base.ThemeOverlay.AppCompat.ActionBar"/>
@@ -7356,6 +7377,12 @@
     <item name="colorControlNormal">@color/material_on_surface_emphasis_medium</item>
     <item name="actionMenuTextColor">@color/material_on_surface_emphasis_medium</item>
   </style>
+    <style name="ThemeOverlay.StarT300i.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:textColorPrimary">#1A2433</item>
+        <item name="android:textColorSecondary">#2C3E5C</item>
+        <item name="colorOnSurface">#1A2433</item>
+        <item name="colorOnSurfaceVariant">#2C3E5C</item>
+    </style>
     <style name="Widget.AppCompat.ActionBar" parent="Base.Widget.AppCompat.ActionBar">
     </style>
     <style name="Widget.AppCompat.ActionBar.Solid" parent="Base.Widget.AppCompat.ActionBar.Solid">

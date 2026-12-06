@@ -20,6 +20,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/no_printer_selected"
+            android:textColor="#1A2433"
             android:textSize="15sp"
             android:paddingBottom="8dp" />
 
@@ -39,6 +40,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/logo_none"
+            android:textColor="#2C3E5C"
             android:textAppearance="?attr/textAppearanceBodyMedium" />
 
         <ImageView
@@ -102,6 +104,8 @@
             android:layout_height="wrap_content"
             android:gravity="top"
             android:hint="@string/hint_text"
+            android:textColor="#1A2433"
+            android:textColorHint="#5B6B85"
             android:inputType="textMultiLine"
             android:minLines="4" />
 

@@ -172,10 +172,17 @@ class MainActivity : AppCompatActivity() {
 
         // Dispositivi già associati (paired) — mostrati di default
         val paired = helper.getPairedPrinters()
-        val pairedAdapter = ArrayAdapter(
+        // v1.15: testo scuro leggibile su sfondo bianco del dialog
+        val pairedAdapter = object : ArrayAdapter<String>(
             this, android.R.layout.simple_list_item_1,
             paired.map { "${it.name}\n${it.macAddress}" }
-        )
+        ) {
+            override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                val v = super.getView(position, convertView, parent)
+                (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
+                return v
+            }
+        }
         dlgBinding.lvPaired.adapter = pairedAdapter
         dlgBinding.lvPaired.setOnItemClickListener { _, _, position, _ ->
             saveAndFinish(dialog, paired[position])
@@ -190,9 +197,15 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 val found = helper.searchPrinters(timeoutSeconds = 5)
                 val names = found.map { "${it.modelName ?: "Star"}\n${it.macAddress}" }
-                dlgBinding.lvScanned.adapter = ArrayAdapter(
+                dlgBinding.lvScanned.adapter = object : ArrayAdapter<String>(
                     this@MainActivity, android.R.layout.simple_list_item_1, names
-                )
+                ) {
+                    override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                        val v = super.getView(position, convertView, parent)
+                        (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
+                        return v
+                    }
+                }
                 dlgBinding.lvScanned.setOnItemClickListener { _, _, position, _ ->
                     val p = found[position]
                     saveAndFinish(dialog, SettingsRepository.PrinterInfo(
@@ -358,7 +371,16 @@ class MainActivity : AppCompatActivity() {
     // ==================================================================
 
     private fun setupSpinner(spinner: android.widget.Spinner, items: List<String>) {
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
+        // v1.15: adapter custom con testo scuro leggibile su sfondo bianco
+        // (l'adapter di sistema usava un grigio quasi illeggibile)
+        val adapter = object : ArrayAdapter<String>(this, R.layout.item_spinner, items) {
+            override fun getDropDownView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+                val v = super.getDropDownView(position, convertView, parent)
+                (v as? android.widget.TextView)?.setTextColor(0xFF1A2433.toInt())
+                return v
+            }
+        }
+        spinner.adapter = adapter
     }
 
     private fun getStringForFont(f: PrintFormatter.FontFamily): String = when (f) {

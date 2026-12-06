@@ -69,7 +69,7 @@
             android:name=".ui.SharePrintActivity"
             android:exported="true"
             android:label="@string/share_activity_label"
-            android:theme="@style/Theme.StarT300iPrinter">
+            android:theme="@style/Theme.StarT300iPrinter.Share">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
