@@ -5,8 +5,12 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- v1.15: su SharePrintActivity (tema scuro, sfondo nero) il testo deve
+         restare chiaro; SectionHeader ha ora colore scuro fisso per lo schermo
+         principale bianco, quindi qui si forza #E8EAED -->
     <TextView
         style="@style/SectionHeader"
+        android:textColor="#E8EAED"
         android:text="@string/shared_image_preview" />
 
     <ScrollView

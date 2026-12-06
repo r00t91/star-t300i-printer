@@ -22,6 +22,7 @@
 
     <TextView
         android:id="@+id/tvScanStatus"
+        android:textColor="#2C3E5C"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
