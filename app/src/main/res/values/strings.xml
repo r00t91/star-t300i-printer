@@ -1,4 +1,10 @@
 <resources>
+    <string name="settings_short">Impostazioni</string>
+    <string name="settings_title">Impostazioni stampante</string>
+    <string name="printer_card_title">Stampante Bluetooth</string>
+    <string name="printer_card_none">Nessuna stampante configurata. Selezionane una per iniziare.</string>
+    <string name="change">Cambia</string>
+
     <string name="app_name">MoSoft Star Print</string>
     <string name="printservice_label">MoSoft Star Print (SM-T300i, 576 dot)</string>
     <string name="share_activity_label">Stampa su MoSoft Star Print</string>

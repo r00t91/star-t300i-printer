@@ -52,4 +52,18 @@
     <style name="SecondaryInfo" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textColor">#44546E</item>
     </style>
+
+    <style name="FormatToggle" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="FormatToggle.Radio">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>
