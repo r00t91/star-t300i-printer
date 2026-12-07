@@ -19,14 +19,6 @@
     <string name="open_bt_settings">Apri impostazioni Bluetooth</string>
 
     <string name="section_logo">Logo header</string>
-
-    <!-- v1.19: modalità streaming dati -->
-    <string name="section_streaming">Modalità streaming dati</string>
-    <string name="streaming_desc">Come vengono inviati i dati alla stampante durante la stampa.</string>
-    <string name="streaming_progressive">Streaming Progressivo</string>
-    <string name="streaming_progressive_hint">Consigliato: la stampa inizia subito, i dati vengono preparati e inviati blocchi per blocchi.</string>
-    <string name="streaming_overall">Streaming Complessivo</string>
-    <string name="streaming_overall_hint">Metodo precedente (v1.18): tutti i dati sono preparati prima dell\'invio. Avvio più lento sui contenuti lunghi, ma trasmissione unica; usare se il progressivo dà problemi.</string>
     <string name="logo_set">Logo impostato</string>
     <string name="logo_none">Nessun logo</string>
     <string name="choose_logo">Scegli logo</string>

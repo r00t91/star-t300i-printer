@@ -23,13 +23,8 @@ android {
         applicationId = "it.mosoft.starprint"
         minSdk = 31
         targetSdk = 34
-        versionCode = 20
-        versionName = "1.20"
-    }
-
-    lint {
-        checkReleaseBuilds = false
-        abortOnError = false
+        versionCode = 18
+        versionName = "1.18"
     }
 
     buildTypes {

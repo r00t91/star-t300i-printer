@@ -77,16 +77,6 @@ class SettingsActivity : AppCompatActivity() {
             toast("Logo di default ripristinato")
         }
 
-        // ----- Modalità streaming dati (v1.19) -----
-        when (repo.getStreamingMode()) {
-            "overall" -> binding.rbStreamingOverall.isChecked = true
-            else -> binding.rbStreamingProgressive.isChecked = true
-        }
-        binding.rgStreamingMode.setOnCheckedChangeListener { _, checkedId ->
-            val mode = if (checkedId == R.id.rbStreamingOverall) "overall" else "progressive"
-            repo.setStreamingMode(mode)
-        }
-
         refreshPrinterCard()
         refreshLogoPreview()
     }

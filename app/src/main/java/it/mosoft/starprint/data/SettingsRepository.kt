@@ -23,14 +23,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_PORT_NAME = "port_name"          // es. "Bluetooth;"
         private const val KEY_MODEL = "model"                  // es. "SM-T300i"
         private const val KEY_EMULATION = "emulation"           // es. "StarPRNT"
-
-        /** v1.19: modalità di invio dati alla stampante.
-         *  "progressive" (default) = streaming progressivo: ogni blocco viene
-         *    generato e inviato subito, la stampa inizia quasi immediatamente.
-         *  "overall" = streaming complessivo (v1.18): tutti i blocchi vengono
-         *    generati prima dell'apertura della porta (avvio più lento ma
-         *    trasmissione ininterrotta). */
-        private const val KEY_STREAMING_MODE = "streaming_mode"
         private const val LOGO_FILE = "logo.png"
         private const val KEY_LOGO_IS_DEFAULT = "logo_is_default"
         // v1.13: logo header di default distribuito nell'APK (asset)
@@ -100,18 +92,6 @@ class SettingsRepository(context: Context) {
             .putString(KEY_MODEL, info.model)
             .putString(KEY_EMULATION, info.emulation)
             .apply()
-    }
-
-    /** v1.19: "progressive" (default) oppure "overall". */
-    fun getStreamingMode(): String =
-        when (prefs.getString(KEY_STREAMING_MODE, "progressive")) {
-            "overall" -> "overall"
-            else -> "progressive"
-        }
-
-    fun setStreamingMode(mode: String) {
-        val normalized = if (mode == "overall") "overall" else "progressive"
-        prefs.edit().putString(KEY_STREAMING_MODE, normalized).apply()
     }
 
     fun clearPrinter() = prefs.edit()
