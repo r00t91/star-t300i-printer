@@ -225,6 +225,7 @@ class StarPrinterHelper(private val context: Context) {
      *
      * Non lancia mai eccezioni verso l'alto: ritorna sempre un [PrintResult].
      */
+    @SuppressLint("MissingPermission") // closeSocketPool è best-effort su API nascoste
     suspend fun printBitmaps(bitmaps: List<Bitmap>, withLogo: Boolean, feedDots: Int = MIN_FEED_DOTS): PrintResult {
         val printer = SettingsRepository(context).getSavedPrinter()
             ?: return PrintResult.Error("Stampante non configurata: selezionarla nelle impostazioni.", retryable = false)
@@ -350,6 +351,30 @@ class StarPrinterHelper(private val context: Context) {
 
                 port!!.setEndCheckedBlockTimeoutMillis(CHECKED_BLOCK_TIMEOUT_MS)
 
+                // ============================================================
+                // v1.19 — DUE MODALITÀ DI STREAMING (selezionabili in
+                // Impostazioni). Il MOTORE di comunicazione (porta BT,
+                // checked block, reset ESC @, blocchi autonomi da
+                // MAX_BLOCK_RASTER_HEIGHT, feed finale, drain) è IDENTICO
+                // alla v1.12/v1.18 funzionante: cambia SOLO il momento in
+                // cui le bitmap vengono convertite in raster/comandi.
+                //
+                //  • "overall"     (Streaming Complessivo, comportamento
+                //    v1.18): tutte le bitmap vengono convertite prima
+                //    dell'invio. Avvio lento (~20 s su documenti lunghi:
+                //    conversione Floyd-Steinberg + slicing + builder su
+                //    tutta la mole), ma trasmissione poi ininterrotta.
+                //  • "progressive" (Streaming Progressivo, DEFAULT): ogni
+                //    blocco viene generato e inviato subito, uno alla
+                //    volta. La stampante inizia a stampare dopo la
+                //    conversione del PRIMO blocco (< 1-2 s); i blocchi
+                //    successivi vengono preparati mentre la stampante
+                //    stampa quelli già inviati → nessuna lunga pausa
+                //    iniziale.
+                // ============================================================
+                val streamingMode = SettingsRepository(context).getStreamingMode()
+                Log.i(TAG, "Modalità streaming: $streamingMode")
+
                 // Lista delle bitmap da stampare: eventuale logo + contenuto.
                 val sourceBitmaps = ArrayList<Bitmap>()
                 if (withLogo) {
@@ -358,24 +383,54 @@ class StarPrinterHelper(private val context: Context) {
                 sourceBitmaps.addAll(bitmaps)
                 require(sourceBitmaps.isNotEmpty()) { "Nessuna immagine da stampare" }
 
-                // v1.12 FIX RADICE: ogni bitmap viene tagliata in strisce
-                // adiacenti da MAX_BLOCK_RASTER_HEIGHT dot (~46 cm, ~8 KB di
-                // raster ciascuna). La lista dei BLOCCHI è la vera unità di
-                // invio: ogni blocco parte come documento autonomo (reset
-                // ESC @ + checked block con attesa fine-buffer reale), così
-                // nessun burst può mai superare il buffer firmware → sparisce
-                // sia il garbage da desync ("mix di righe corrette e caratteri
-                // strani") sia la perdita della coda ("ultime parti mancanti").
-                val blocks = ArrayList<Bitmap>()
-                for (bmp in sourceBitmaps) {
-                    blocks.addAll(sliceBitmapToBlocks(bmp))
+                // --- Sequenza dei blocchi da inviare ---
+                // overall: tutti i blocchi pre-generati ora (v1.18).
+                // progressive: nessun pre-processing; ogni striscia viene
+                // tagliata/convertita al volo nel ciclo di invio.
+                val blocks: List<Bitmap> = if (streamingMode == "overall") {
+                    val all = ArrayList<Bitmap>()
+                    for (bmp in sourceBitmaps) all.addAll(sliceBitmapToBlocks(bmp))
+                    Log.i(TAG, "Streaming complessivo: ${sourceBitmaps.size} bitmap → ${all.size} blocchi pre-generati")
+                    all
+                } else {
+                    emptyList() // generati on-demand sotto
                 }
-                Log.i(TAG, "Stampa: ${sourceBitmaps.size} bitmap → ${blocks.size} blocchi autonomi")
-
                 var anySent = false
                 var checkedBlockAvailable = false   // v1.12: true se il checked block ha funzionato almeno una volta
-                for ((index, blockBmp) in blocks.withIndex()) {
-                    val isLast = index == blocks.lastIndex
+                var totalSentBytes = 0L             // v1.19: byte effettivamente inviati (per drain proporzionale)
+                var blockIndex = 0
+
+                // v1.19 FIX CRITICO: lo stato del generatore on-demand viene
+                // creato QUI, subito dopo l'apertura della porta, NON dentro
+                // nextProgressiveSlice. In questo modo anche un'eccezione a
+                // metà stampa (checked block, socket, ecc.) non lascia mai
+                // "in corso" uno slicer con bitmap riciclate: ogni printBitmaps
+                // riparte SEMPRE da uno stato pulito. Il reset avviene nel
+                // finally in fondo alla funzione.
+                progressiveState = ProgressiveSlicer(sourceBitmaps)
+
+                try {
+
+                while (true) {
+                    val isOverall = streamingMode == "overall"
+                    if (isOverall && blockIndex >= blocks.size) break
+
+                    // --- Ottieni la bitmap del blocco ---
+                    val blockBmp: Bitmap
+                    val isLast: Boolean
+                    if (isOverall) {
+                        blockBmp = blocks[blockIndex]
+                        isLast = blockIndex == blocks.lastIndex
+                    } else {
+                        // Streaming progressivo: estrai la prossima striscia
+                        // dalla sorgente corrente, ON-DEMAND.
+                        val next = nextProgressiveSlice(sourceBitmaps)
+                        if (next == null) break
+                        blockBmp = next.first
+                        isLast = next.second
+                    }
+                    val index = blockIndex
+                    blockIndex++
 
                     // --- Genera il documento del blocco ---
                     val builder = StarIoExt.createCommandBuilder(emulation)
@@ -418,7 +473,7 @@ class StarPrinterHelper(private val context: Context) {
                             val end = port!!.endCheckedBlock()
                             sent = true
                             checkedBlockAvailable = true
-                            Log.i(TAG, "Blocco ${index + 1}/${blocks.size}: scritti ${commands.size} byte " +
+                            Log.i(TAG, "Blocco ${index + 1}: scritti ${commands.size} byte " +
                                     "(checked ok, paper:${end.receiptPaperEmpty} cover:${end.coverOpen})")
                             if (end.receiptPaperEmpty) {
                                 earlyError = PrintResult.Error("Carta esaurita: caricare la carta 3\" e riprovare.")
@@ -438,9 +493,10 @@ class StarPrinterHelper(private val context: Context) {
                         // Fallback: invio senza checked block.
                         port!!.writePort(commands, 0, commands.size)
                         sent = true
-                        Log.i(TAG, "Blocco ${index + 1}/${blocks.size}: scritti ${commands.size} byte (invio diretto)")
+                        Log.i(TAG, "Blocco ${index + 1}: scritti ${commands.size} byte (invio diretto)")
                     }
                     anySent = anySent || sent
+                    totalSentBytes += commands.size
 
                     // --- Drenaggio fra blocchi ---
                     // Se endCheckedBlock ha funzionato, la stampante ha già
@@ -462,14 +518,20 @@ class StarPrinterHelper(private val context: Context) {
                 // Attesa finale proporzionale prima di releasePort(): il
                 // socket SPP viene chiuso solo quando il firmware ha finito
                 // di stampare ciò che ha in buffer.
-                val totalBytes = blocks.sumOf { (PrintFormatter.WIDTH.toLong() * it.height / 8) }
+                // v1.19: basata sui byte REALMENTE inviati (funziona sia con
+                // blocchi pre-generati sia con lo streaming on-demand).
                 val drainMs = if (checkedBlockAvailable) INTERBLOCK_GAP_MS else {
-                    (DRAIN_BASE_MS + totalBytes / 1024L * DRAIN_PER_KB_MS).coerceAtMost(DRAIN_MAX_MS)
+                    (DRAIN_BASE_MS + totalSentBytes / 1024L * DRAIN_PER_KB_MS).coerceAtMost(DRAIN_MAX_MS)
                 }
                 Log.i(TAG, "Drain pre-chiusura: ${drainMs} ms")
                 try { Thread.sleep(drainMs) } catch (_: InterruptedException) { /* ignore */ }
 
                 PrintResult.Success
+                } finally {
+                    // v1.19: rilascia sempre lo stato dello streaming on-demand
+                    progressiveState?.mono?.recycle()
+                    progressiveState = null
+                }
             }
             PrintResult.Success
         } catch (e: SecurityException) {
@@ -484,6 +546,11 @@ class StarPrinterHelper(private val context: Context) {
         try {
             port?.let { StarIOPort.releasePort(it) }
         } catch (_: Throwable) { /* ignore */ }
+        // v1.19 SAFETY NET: in qualunque percorso d'uscita (eccezioni incluse)
+        // lo stato del generatore progressivo viene azzerato, così una stampa
+        // successiva non riusa MAI bitmap già riciclate (causa di stampe
+        // vuote/garbage dopo un errore).
+        progressiveState = null
         return result
     }
 
@@ -567,6 +634,78 @@ class StarPrinterHelper(private val context: Context) {
         }
         mono.recycle()
         return blocks.ifEmpty { listOf(Bitmap.createBitmap(w, 1, Bitmap.Config.ARGB_8888)) }
+    }
+
+    // ------------------------------------------------------------------
+    // v1.19 — Streaming progressivo (stato on-demand per printBitmaps)
+    // ------------------------------------------------------------------
+
+    /** Stato del generatore di strisce per lo streaming progressivo: le
+     *  bitmap sorgente vengono scalate/convertite UNA alla volta e solo al
+     *  momento dell'invio della prima striscia; ogni striscia è identica a
+     *  quelle prodotte da [sliceBitmapToBlocks] (v1.12), quindi il flusso
+     *  di byte inviato alla stampante NON cambia. */
+    private class ProgressiveSlicer(val sourceBitmaps: List<Bitmap>) {
+        var srcIndex = 0
+        var scaled: Bitmap? = null      // bitmap sorgente scalata a 576 px
+        var mono: Bitmap? = null        // conversione b/n Floyd-Steinberg
+        var y = 0                       // prossima riga da estrarre
+    }
+
+    private var progressiveState: ProgressiveSlicer? = null
+
+    /**
+     * Restituisce la prossima striscia (≤ MAX_BLOCK_RASTER_HEIGHT righe)
+     * unitamente al flag "è l'ultima striscia dell'intero documento".
+     * Ritorna null quando tutte le bitmap sorgente sono esaurite.
+     */
+    private fun nextProgressiveSlice(sourceBitmaps: List<Bitmap>): Pair<Bitmap, Boolean>? {
+        val st = progressiveState ?: ProgressiveSlicer(sourceBitmaps).also { progressiveState = it }
+
+        // Se non c'è una conversione in corso, passiamo alla prossima bitmap
+        // sorgente (scalata + monochrome ON-DEMAND, mai tutta la mole insieme).
+        if (st.mono == null) {
+            while (st.srcIndex < st.sourceBitmaps.size) {
+                val src = st.sourceBitmaps[st.srcIndex]
+                val scaledBmp = ImageScale.fitWidth(src, PrintFormatter.WIDTH)
+                val monoBmp = toMonochromeFloyd(scaledBmp, scaledBmp.width, scaledBmp.height)
+                if (scaledBmp !== src && scaledBmp !== monoBmp) scaledBmp.recycle()
+                st.scaled?.recycle()
+                st.scaled = null
+                st.mono = monoBmp
+                st.y = 0
+                break // elabora subito questa bitmap
+            }
+            if (st.mono == null) { progressiveState = null; return null }
+        }
+
+        val mono = st.mono!!
+        val w = mono.width
+        val h = mono.height
+        if (st.y >= h) {
+            // Bitmap corrente esaurita: chiudila e passa alla successiva.
+            mono.recycle()
+            st.mono = null
+            st.srcIndex++
+            return nextProgressiveSlice(sourceBitmaps)
+        }
+
+        val blockH = minOf(MAX_BLOCK_RASTER_HEIGHT, h - st.y)
+        val slice = Bitmap.createBitmap(mono, 0, st.y, w, blockH)
+        st.y += blockH
+
+        val isLast = st.y >= h && st.srcIndex == st.sourceBitmaps.lastIndex
+        if (isLast) {
+            // Documento completato: rilascia lo stato.
+            st.mono?.recycle()
+            st.mono = null
+            progressiveState = null
+        } else if (st.y >= h) {
+            mono.recycle()
+            st.mono = null
+            st.srcIndex++
+        }
+        return slice to isLast
     }
 
     /**
