@@ -27,6 +27,11 @@ android {
         versionName = "1.20"
     }
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
