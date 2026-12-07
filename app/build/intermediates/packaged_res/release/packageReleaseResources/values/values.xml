@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_printer">Aggiungi stampante (scansione)</string>
+    <string name="align">Allineamento</string>
+    <string name="align_center">Centro</string>
+    <string name="align_left">Sinistra</string>
+    <string name="align_right">Destra</string>
+    <string name="app_name">MoSoft Star Print</string>
+    <string name="bold">Grassetto</string>
+    <string name="change">Cambia</string>
+    <string name="choose_logo">Scegli logo</string>
+    <string name="dialog_select_printer">Seleziona stampante</string>
+    <string name="err_bt_off">Bluetooth disattivato: attivarlo dalle impostazioni rapide.</string>
+    <string name="err_comm">Errore di comunicazione StarPRNT.</string>
+    <string name="err_no_paper">Carta esaurita o coperchio aperto.</string>
+    <string name="err_no_perm">Permesso Bluetooth negato. Riprova concedendo i permessi.</string>
+    <string name="err_no_printer">Stampante non configurata: aprirò la selezione.</string>
+    <string name="err_offline">Connessione Bluetooth interrotta: stampante offline / spenta / fuori portata. Riavvicinare lo smartphone alla SM-T300i e riprovare; se il LED della stampante era attivo, disattivare e riattivare il Bluetooth del telefono.</string>
+    <string name="font_family">Font</string>
+    <string name="font_mono">Monospace</string>
+    <string name="font_sans">Sans</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_size">Dimensione</string>
+    <string name="grant">Consenti</string>
+    <string name="hint_text">Scrivi qui il testo da stampare…</string>
+    <string name="italic">Corsivo</string>
+    <string name="logo_default">Logo di default (MoSoft)</string>
+    <string name="logo_none">Nessun logo</string>
+    <string name="logo_set">Logo impostato</string>
+    <string name="media_label">Star 3" (576 dot)</string>
+    <string name="modify_logo">Modifica logo</string>
+    <string name="no_paired">Nessun dispositivo associato: associare la SM-T300i dalle impostazioni Bluetooth.</string>
+    <string name="no_printer_selected">Nessuna stampante selezionata</string>
+    <string name="open_bt_settings">Apri impostazioni Bluetooth</string>
+    <string name="paired_printers">Dispositivi associati</string>
+    <string name="perm_rationale">Per stampare servono i permessi Bluetooth (connessione e scansione) e le notifiche per lo stato di avanzamento.</string>
+    <string name="preview">Anteprima</string>
+    <string name="print">Stampa</string>
+    <string name="print_failed_notify_title">Stampa fallita – MoSoft Star Print</string>
+    <string name="printer_card_none">Nessuna stampante configurata. Selezionane una per iniziare.</string>
+    <string name="printer_card_title">Stampante Bluetooth</string>
+    <string name="printer_saved">Stampante salvata: %1$s (%2$s)</string>
+    <string name="printing">Stampa in corso…</string>
+    <string name="printservice_description">Stampante termica portatile Star SM-T300i, carta 3 pollici (576 punti), Bluetooth</string>
+    <string name="printservice_label">MoSoft Star Print (SM-T300i, 576 dot)</string>
+    <string name="remove_logo">Rimuovi logo</string>
+    <string name="restore_default_logo">Ripristina logo di default</string>
+    <string name="scan_none">Nessuna stampante Star trovata nella scansione.</string>
+    <string name="scan_results">Risultati scansione</string>
+    <string name="scanning">Scansione in corso…</string>
+    <string name="section_logo">Logo header</string>
+    <string name="section_printer">Stampante Bluetooth</string>
+    <string name="section_streaming">Modalità streaming dati</string>
+    <string name="section_test">Test</string>
+    <string name="section_text">Stampa testo formattato</string>
+    <string name="select_printer">Seleziona stampante</string>
+    <string name="settings_short">Impostazioni</string>
+    <string name="settings_title">Impostazioni stampante</string>
+    <string name="share_activity_label">Stampa su MoSoft Star Print</string>
+    <string name="share_print_button">Invia alla stampante</string>
+    <string name="shared_image_preview">Anteprima contenuto condiviso</string>
+    <string name="size_large">Grande</string>
+    <string name="size_normal">Normale</string>
+    <string name="size_small">Piccola</string>
+    <string name="size_xlarge">Molto grande</string>
+    <string name="status_ok">Collegamento riuscito</string>
+    <string name="streaming_desc">Come vengono inviati i dati alla stampante durante la stampa.</string>
+    <string name="streaming_overall">Streaming Complessivo</string>
+    <string name="streaming_overall_hint">Metodo precedente (v1.18): tutti i dati sono preparati prima dell\'invio. Avvio più lento sui contenuti lunghi, ma trasmissione unica; usare se il progressivo dà problemi.</string>
+    <string name="streaming_progressive">Streaming Progressivo</string>
+    <string name="streaming_progressive_hint">Consigliato: la stampa inizia subito, i dati vengono preparati e inviati blocchi per blocchi.</string>
+    <string name="test_connection">Test connessione / Stampa test</string>
+    <string name="underline">Sottolineato</string>
+    <style name="FieldLabel" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">#2C3E5C</item>
+    </style>
+    <style name="FormatToggle" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="FormatToggle.Radio">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="SecondaryInfo" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">#44546E</item>
+    </style>
+    <style name="SectionHeader" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#1A2433</item>
+    </style>
+    <style name="Theme.StarT300iPrinter" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#1E6FD9</item>
+        <item name="colorSecondary">#4A6FA5</item>
+        <item name="colorOnSurface">#1A2433</item>
+        <item name="colorOnSurfaceVariant">#2C3E5C</item>
+        <item name="android:textColorPrimary">#1A2433</item>
+        <item name="android:textColorSecondary">#2C3E5C</item>
+        <item name="android:textColorHint">#5B6B85</item>
+        <item name="colorControlNormal">#2C3E5C</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StarT300i.Dialog</item>
+    </style>
+    <style name="Theme.StarT300iPrinter.Share" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#1E6FD9</item>
+        <item name="android:windowBackground">#101418</item>
+        <item name="android:textColorPrimary">#E8EAED</item>
+        <item name="android:textColorSecondary">#B8C2D1</item>
+        <item name="android:textColorHint">#9AA7BC</item>
+    </style>
+    <style name="ThemeOverlay.StarT300i.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:textColorPrimary">#1A2433</item>
+        <item name="android:textColorSecondary">#2C3E5C</item>
+        <item name="colorOnSurface">#1A2433</item>
+        <item name="colorOnSurfaceVariant">#2C3E5C</item>
+    </style>
+</resources>

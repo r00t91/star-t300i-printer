@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configurazione del PrintService: capabilities + filtri dispositivi -->
+<print-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="it.mosoft.starprint.ui.MainActivity"
+    android:addPrintersActivity="it.mosoft.starprint.ui.MainActivity" />

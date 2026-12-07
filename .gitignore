@@ -1,5 +1,2 @@
-*.apk
-*.aab
+*.log
 .gradle/
-build/
-app/build/

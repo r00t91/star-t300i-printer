@@ -1,0 +1,30 @@
+[
+    {
+        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeReleaseResources-40:/layout/item_spinner.xml",
+        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-42:/layout/item_spinner.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeReleaseResources-40:/layout/activity_share_print.xml",
+        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-42:/layout/activity_share_print.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeReleaseResources-40:/layout/activity_settings.xml",
+        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-42:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeReleaseResources-40:/layout/view_action_card.xml",
+        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-42:/layout/view_action_card.xml"
+    },
+    {
+        "merged": "it.mosoft.starprint.app-mergeReleaseResources-40:/layout/activity_settings.xml",
+        "source": "it.mosoft.starprint.app-main-42:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeReleaseResources-40:/layout/activity_main.xml",
+        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-42:/layout/activity_main.xml"
+    },
+    {
+        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeReleaseResources-40:/layout/dialog_printer_selection.xml",
+        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-42:/layout/dialog_printer_selection.xml"
+    }
+]
