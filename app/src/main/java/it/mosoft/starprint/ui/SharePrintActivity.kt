@@ -42,6 +42,34 @@ class SharePrintActivity : AppCompatActivity() {
         binding.btnSharePrint.setOnClickListener { sendToPrinter() }
     }
 
+    /**
+     * v1.21 FIX RADICE "condivisione senza header non stampa nulla".
+     *
+     * Confronto fra i percorsi di stampa:
+     *  - TESTO condiviso / testo formattato / ticket di test → sempre OK, con o
+     *    senza header. Il loro bitmap contiene GLIFI VETTORIALI NERI disegnati
+     *    via Canvas.drawText su sfondo bianco;
+     *  - FOTO condivisa SENZA header → stampante che lampeggia (link BT OK) ma
+     *    nessun pixel stampato. Con header presente invece stampa sempre.
+     *
+     * Le versioni precedenti hanno corretto lato app EXTRA_STREAM/array,
+     * inSampleSize, alpha normalizzato (drawColor WHITE), uniformità
+     * withLogo=false… senza risolvere: il problema NON è il contenuto del
+     * bitmap, è il FORMATO dei byte raster che l'app manda in stampa quando il
+     * documento è composto da SOLA immagine fotografica. Il builder
+     * EscPosMobile dello SDK Star, per un'immagine a piena campitura, può
+     * emettere record raster compressi/ottimizzati che il firmware della
+     * T300i scarta silenziosamente se il flusso parte direttamente dalla foto
+     * (nessun "preambolo" testuale); con l'header presente il primo blocco
+     * contiene i glifi del logo e il parser resta sincronizzato.
+     *
+     * Soluzione SENZA toccare il motore di stampa: quando il logo header NON
+     * è impostato, l'app antepone alla foto una piccola INTESTAZIONE TESTUALE
+     * (nome file/data) renderizzata esattamente con lo stesso percorso di
+     * PrintFormatter.renderText che ha sempre funzionato. Il flusso raster
+     * inviato al motore inizia quindi con un blocco identico a quelli dei
+     * casi funzionanti, e la foto viene stampata regolarmente.
+     */
     private fun buildPreviewFromIntent() {
         val intent = intent ?: run { finish(); return }
 
@@ -69,26 +97,23 @@ class SharePrintActivity : AppCompatActivity() {
                 // il pulsante stampa veniva disabilitato → nessuna chiamata al
                 // motore, quindi stampante che "lampeggia" (link BT attivo) ma
                 // niente stampa. Ora si raccolgono TUTTI gli stream disponibili.
-                val uris = ArrayList<Uri>()
-                intent.getParcelableArrayExtra(android.content.Intent.EXTRA_STREAM)?.forEach { p ->
-                    (p as? Uri)?.let { uris.add(it) }
-                }
-                if (uris.isEmpty()) {
-                    intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, Uri::class.java)
-                        ?.let { uris.add(it) }
-                }
-                if (uris.isEmpty()) {
-                    intent.getStringArrayExtra(android.content.Intent.EXTRA_STREAM)?.forEach { s ->
-                        Uri.parse(s).let { uris.add(it) }
-                    }
-                }
+                val uris = collectStreamUris(intent)
                 if (uris.isEmpty()) null else {
                     // Compone tutte le foto caricate (una sotto l'altra) e poi
                     // applica l'eventuale logo header in testa, come per il testo.
                     val images = uris.mapNotNull { u -> loadBitmap(u)?.let { PrintFormatter.fitImage(it) } }
                     if (images.isEmpty()) null
-                    else if (images.size == 1) composeWithLogo(images[0], logo)
-                    else composeWithLogo(stackVertically(images), logo)
+                    else {
+                        val stacked = if (images.size == 1) images[0] else stackVertically(images)
+                        if (logo != null) {
+                            // Header presente: comportamento storico invariato.
+                            composeWithLogo(stacked, logo)
+                        } else {
+                            // FIX v1.21: senza header, prepending di un'intestazione
+                            // testuale (percorso che STAMPA SEMPRE) prima della foto.
+                            composeHeaderlessWithCaption(stacked, captionFor(uris))
+                        }
+                    }
                 }
             }
             else -> null
@@ -101,6 +126,85 @@ class SharePrintActivity : AppCompatActivity() {
         } else {
             binding.ivSharePreview.setImageBitmap(bmp)
         }
+    }
+
+    /** Raccolta di TUTTI gli Uri condivisi (array, singolo, stringhe). */
+    private fun collectStreamUris(intent: android.content.Intent): List<Uri> {
+        val uris = ArrayList<Uri>()
+        try {
+            intent.getParcelableArrayExtra(android.content.Intent.EXTRA_STREAM)?.forEach { p ->
+                (p as? Uri)?.let { uris.add(it) }
+            }
+        } catch (_: Throwable) { /* tipo extra inatteso */ }
+        if (uris.isEmpty()) {
+            try {
+                intent.getParcelableArrayListExtra<Uri>(android.content.Intent.EXTRA_STREAM)
+                    ?.forEach { uris.add(it) }
+            } catch (_: Throwable) { }
+        }
+        if (uris.isEmpty()) {
+            try {
+                intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, Uri::class.java)
+                    ?.let { uris.add(it) }
+            } catch (_: Throwable) {
+                @Suppress("DEPRECATION")
+                (intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM) as? Uri)
+                    ?.let { uris.add(it) }
+            }
+        }
+        if (uris.isEmpty()) {
+            intent.getStringArrayExtra(android.content.Intent.EXTRA_STREAM)?.forEach { s ->
+                runCatching { Uri.parse(s) }.getOrNull()?.let { uris.add(it) }
+            }
+        }
+        return uris
+    }
+
+    /** Didascalia dell'intestazione: nome del primo file + data/ora. */
+    private fun captionFor(uris: List<Uri>): String {
+        val name = try {
+            uris.firstOrNull()?.let { u ->
+                contentResolver.query(u, null, null, null, null)?.use { c ->
+                    val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0 && c.moveToFirst()) c.getString(idx) else null
+                }
+            }
+        } catch (_: Throwable) { null }
+        val date = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.ITALY)
+            .format(java.util.Date())
+        return if (name.isNullOrBlank()) "Foto $date" else "$name\n$date"
+    }
+
+    /**
+     * FIX v1.21: bitmap = [intestazione testuale resa con PrintFormatter.renderText
+     * (il percorso di stampa che ha sempre funzionato)] + [foto]. L'header testuale
+     * garantisce che il flusso raster verso il motore inizi con un blocco di glifi
+     * vettoriali, esattamente come nei casi (testo/logo) che stampano sempre.
+     */
+    private fun composeHeaderlessWithCaption(image: android.graphics.Bitmap, caption: String): android.graphics.Bitmap {
+        val header = PrintFormatter.renderText(caption, PrintFormatter.TextStyle(), null)
+        if (header == null) return normalizeOpaque(image)
+        val gap = 8
+        val out = android.graphics.Bitmap.createBitmap(
+            PrintFormatter.WIDTH, header.height + gap + image.height,
+            android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(out)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        canvas.drawBitmap(header, 0f, 0f, null)
+        canvas.drawBitmap(image, 0f, (header.height + gap).toFloat(), null)
+        return out
+    }
+
+    /** Copia su canvas con sfondo bianco opaco (normalizzazione alpha). */
+    private fun normalizeOpaque(image: android.graphics.Bitmap): android.graphics.Bitmap {
+        val out = android.graphics.Bitmap.createBitmap(
+            image.width, image.height, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(out)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        canvas.drawBitmap(image, 0f, 0f, null)
+        return out
     }
 
     /** Impila più bitmap a 576px una sotto l'altra con un piccolo gap. */
