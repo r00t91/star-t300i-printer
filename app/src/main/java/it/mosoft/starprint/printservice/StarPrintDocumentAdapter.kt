@@ -100,16 +100,52 @@ class StarPrintDocumentAdapter(
     /** Esegue la stampa effettiva sulla SM-T300i tramite l'helper StarPRNT. */
     suspend fun executePrint(pdfFile: File) {
         val helper = StarPrinterHelper(context)
-        val pages = renderPdfToBitmaps(pdfFile)
+        val repo = SettingsRepository(context)
+        val rendered = renderPdfToBitmaps(pdfFile)
             ?: run {
                 onFailure("Impossibile leggere il documento PDF da stampare.")
                 return
             }
-        if (pages.isEmpty()) {
+        if (rendered.isEmpty()) {
             onFailure("Documento vuoto.")
             return
         }
-        val result = helper.printBitmaps(pages, withLogo = true)
+
+        // v1.20 FIX "condivisione file senza header non stampa": in questa app
+        // i percorsi di stampa che FUNZIONANO sempre (testo formattato, foto
+        // condivisa con logo) hanno il logo composto DENTRO il bitmap inviato al
+        // motore (withLogo=false); il percorso del print service usava invece
+        // withLogo=true, delegando al motore l'inserimento del logo come striscia
+        // separata: quando il logo NON è impostato quel ramo produceva una lista
+        // di bitmap con alpha non normalizzato e flusso privo di contenuto
+        // stampabile → stampante che lampeggia ma niente stampa. Ora il flusso è
+        // uniformato a quello dei percorsi funzionanti, SENZA toccare il motore:
+        //  - logo presente  → viene composto in testa alla prima pagina su canvas
+        //    con sfondo bianco OPACO (drawColor), esattamente come fa
+        //    PrintFormatter.renderText nei casi che hanno sempre stampato;
+        //  - logo assente   → le pagine vengono comunque ricomposte su canvas con
+        //    sfondo bianco opaco per normalizzare il canale alpha.
+        // In entrambi i casi la chiamata al motore è printBitmaps(..., withLogo=false).
+        val logo = try { repo.getLogo() } catch (_: Throwable) { null }
+        val pages = ArrayList<Bitmap>(rendered.size)
+        for ((i, page) in rendered.withIndex()) {
+            val out = Bitmap.createBitmap(
+                PrintFormatter.WIDTH,
+                if (i == 0 && logo != null) logo.height + 8 + page.height else page.height,
+                Bitmap.Config.ARGB_8888
+            )
+            val canvas = Canvas(out)
+            canvas.drawColor(Color.WHITE)
+            var y = 0f
+            if (i == 0 && logo != null) {
+                canvas.drawBitmap(logo, (PrintFormatter.WIDTH - logo.width) / 2f, 0f, null)
+                y = (logo.height + 8).toFloat()
+            }
+            canvas.drawBitmap(page, 0f, y, null)
+            if (page !== out) page.recycle()
+            pages.add(out)
+        }
+        val result = helper.printBitmaps(pages, withLogo = false)
         when (result) {
             is StarPrinterHelper.PrintResult.Success -> onSuccess()
             is StarPrinterHelper.PrintResult.Error -> onFailure(result.message)

@@ -144,12 +144,30 @@ class SharePrintActivity : AppCompatActivity() {
     }
 
     /**
-     * v1.18: compone logo (se presente) sopra l'immagine adattata in un unico
-     * bitmap 576px, con la stessa tecnica di PrintFormatter.renderText: così
-     * anteprima e stampa usano lo stesso identico bitmap (withLogo=false).
+     * v1.20 FIX RADICE "foto senza header non stampata": quando il logo NON è
+     * impostato questo metodo restituiva la bitmap prodotta da fitImage SENZA
+     * alcuna ricomposizione. Quella bitmap aveva l'alpha canale vuoto
+     * (createBitmap non disegna nulla nell'area opaca → tutti i pixel con
+     * alpha=0): l'app di condivisione la mostrava comunque (canvas su fondo
+     * bianco) ma il builder raster della stampante, serializzando i pixel
+     * transparenti, produceva un flusso privo di contenuto stampabile →
+     * stampante che "lampeggia" (link BT attivo) ma niente stampa. Con logo
+     * presente, invece, il canvas di questa funzione disegnava sfondo BIANCO
+     * OPACO e la stampa funzionava sempre. Ora, anche nel ramo senza logo, la
+     * bitmap viene ricomposta su canvas con drawColor(WHITE), esattamente come
+     * avveniva nel percorso con header.
      */
     private fun composeWithLogo(image: android.graphics.Bitmap, logo: android.graphics.Bitmap?): android.graphics.Bitmap {
-        if (logo == null) return image
+        if (logo == null) {
+            // Normalizza l'alpha: copia su canvas con sfondo bianco opaco.
+            val out = android.graphics.Bitmap.createBitmap(
+                image.width, image.height, android.graphics.Bitmap.Config.ARGB_8888
+            )
+            val canvas = android.graphics.Canvas(out)
+            canvas.drawColor(android.graphics.Color.WHITE)
+            canvas.drawBitmap(image, 0f, 0f, null)
+            return out
+        }
         val gap = 8
         val out = android.graphics.Bitmap.createBitmap(
             PrintFormatter.WIDTH, logo.height + gap + image.height,
