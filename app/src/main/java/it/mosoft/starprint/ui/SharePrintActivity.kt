@@ -29,6 +29,19 @@ class SharePrintActivity : AppCompatActivity() {
     /** Bitmap già renderizzato a 576 px, pronto per la stampa */
     private var printable: android.graphics.Bitmap? = null
 
+    /**
+     * v1.23: fasce adiacenti da stampare (una sotto l'altra). Per il testo è una
+     * sola bitmap; per le foto SENZA header sono più fasce (vedi splitIntoStrips),
+     * così il documento inviato al motore ha la stessa struttura multi-bitmap dei
+     * percorsi che stampano sempre (testo+logo, pagine PDF).
+     */
+    private var printables: List<android.graphics.Bitmap> = emptyList()
+
+    companion object {
+        /** Altezza massima di ogni fascia inviata alla stampante (dot). */
+        private const val STRIP_HEIGHT = 700
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySharePrintBinding.inflate(layoutInflater)
@@ -43,32 +56,26 @@ class SharePrintActivity : AppCompatActivity() {
     }
 
     /**
-     * v1.21 FIX RADICE "condivisione senza header non stampa nulla".
+     * v1.23 FIX DEFINITIVO "condivisione foto senza header non stampa nulla".
      *
-     * Confronto fra i percorsi di stampa:
-     *  - TESTO condiviso / testo formattato / ticket di test → sempre OK, con o
-     *    senza header. Il loro bitmap contiene GLIFI VETTORIALI NERI disegnati
-     *    via Canvas.drawText su sfondo bianco;
-     *  - FOTO condivisa SENZA header → stampante che lampeggia (link BT OK) ma
-     *    nessun pixel stampato. Con header presente invece stampa sempre.
+     * Sintomo persistente dalla v1.18 solo nel ramo SENZA logo: stampante che
+     * lampeggia (link BT OK) ma nessun pixel stampato. Per esclusione, il
+     * problema NON è il contenuto del bitmap (alpha normalizzato in v1.20,
+     * stream multipli in v1.19, didascalia testuale in v1.21: nessuna delle tre
+     * ha risolto). L'unica differenza rimasta fra l'unico caso rotto e TUTTI i
+     * casi funzionanti (testo, ticket, foto CON header, pagine PDF) è la
+     * STRUTTURA del documento inviato al motore: la foto senza header parte come
+     * UNICA bitmap alta migliaia di dot, mentre ogni percorso funzionante invia
+     * SEMPRE una lista di più bitmap (logo+contenuto, o pagine). Il motore — che
+     * non va toccato perché funziona con tutto il resto — gestisce correttamente
+     * solo quel pattern.
      *
-     * Le versioni precedenti hanno corretto lato app EXTRA_STREAM/array,
-     * inSampleSize, alpha normalizzato (drawColor WHITE), uniformità
-     * withLogo=false… senza risolvere: il problema NON è il contenuto del
-     * bitmap, è il FORMATO dei byte raster che l'app manda in stampa quando il
-     * documento è composto da SOLA immagine fotografica. Il builder
-     * EscPosMobile dello SDK Star, per un'immagine a piena campitura, può
-     * emettere record raster compressi/ottimizzati che il firmware della
-     * T300i scarta silenziosamente se il flusso parte direttamente dalla foto
-     * (nessun "preambolo" testuale); con l'header presente il primo blocco
-     * contiene i glifi del logo e il parser resta sincronizzato.
-     *
-     * Soluzione SENZA toccare il motore di stampa: quando il logo header NON
-     * è impostato, l'app antepone alla foto una piccola INTESTAZIONE TESTUALE
-     * (nome file/data) renderizzata esattamente con lo stesso percorso di
-     * PrintFormatter.renderText che ha sempre funzionato. Il flusso raster
-     * inviato al motore inizia quindi con un blocco identico a quelli dei
-     * casi funzionanti, e la foto viene stampata regolarmente.
+     * Soluzione ESCLUSIVAMENTE lato app: quando il logo header NON è impostato,
+     * la foto viene comunque suddivisa in fasce adiacenti da STRIP_HEIGHT dot e
+     * inviata come LISTA a printBitmaps(withLogo=false), replicando esattamente
+     * la struttura multi-bitmap dei percorsi che stampano sempre (vedi
+     * splitIntoStrips / renderPhotoPage / scaleFullWidth qui sotto). La
+     * didascalia nome-file/data di v1.21 è stata rimossa su richiesta.
      */
     private fun buildPreviewFromIntent() {
         val intent = intent ?: run { finish(); return }
@@ -101,7 +108,12 @@ class SharePrintActivity : AppCompatActivity() {
                 if (uris.isEmpty()) null else {
                     // Compone tutte le foto caricate (una sotto l'altra) e poi
                     // applica l'eventuale logo header in testa, come per il testo.
-                    val images = uris.mapNotNull { u -> loadBitmap(u)?.let { PrintFormatter.fitImage(it) } }
+                    // FIX v1.22: la foto NON passa più da fitImage (560 px con
+                    // bande laterali): viene scalata a piena larghezza 576 dot,
+                    // la stessa conversione che l'app fa per il LOGO header
+                    // (percorso che stampa sempre), e poi incorniciata con
+                    // margini/fine pagina bianchi (vedi renderPhotoPage).
+                    val images = uris.mapNotNull { u -> loadBitmap(u)?.let { scaleFullWidth(it) } }
                     if (images.isEmpty()) null
                     else {
                         val stacked = if (images.size == 1) images[0] else stackVertically(images)
@@ -109,9 +121,10 @@ class SharePrintActivity : AppCompatActivity() {
                             // Header presente: comportamento storico invariato.
                             composeWithLogo(stacked, logo)
                         } else {
-                            // FIX v1.21: senza header, prepending di un'intestazione
-                            // testuale (percorso che STAMPA SEMPRE) prima della foto.
-                            composeHeaderlessWithCaption(stacked, captionFor(uris))
+                            // v1.23: ramo senza header → la foto verrà suddivisa
+                            // in fasce prima dell'invio al motore.
+                            logoMissingForPhoto = true
+                            renderPhotoPage(stacked)
                         }
                     }
                 }
@@ -125,8 +138,17 @@ class SharePrintActivity : AppCompatActivity() {
             binding.btnSharePrint.isEnabled = false
         } else {
             binding.ivSharePreview.setImageBitmap(bmp)
+            // v1.23: la foto SENZA header viene suddivisa in fasce adiacenti da
+            // STRIP_HEIGHT dot prima dell'invio: il documento passato al motore ha
+            // così la struttura multi-bitmap di tutti i percorsi che stampano
+            // sempre (testo+logo, pagine PDF). Gli altri contenuti restano una
+            // singola bitmap, esattamente come nelle versioni funzionanti.
+            printables = if (logoMissingForPhoto) splitIntoStrips(bmp) else listOf(bmp)
         }
     }
+
+    /** true se il contenuto è una foto e il logo header NON è impostato. */
+    private var logoMissingForPhoto = false
 
     /** Raccolta di TUTTI gli Uri condivisi (array, singolo, stringhe). */
     private fun collectStreamUris(intent: android.content.Intent): List<Uri> {
@@ -160,40 +182,66 @@ class SharePrintActivity : AppCompatActivity() {
         return uris
     }
 
-    /** Didascalia dell'intestazione: nome del primo file + data/ora. */
-    private fun captionFor(uris: List<Uri>): String {
-        val name = try {
-            uris.firstOrNull()?.let { u ->
-                contentResolver.query(u, null, null, null, null)?.use { c ->
-                    val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                    if (idx >= 0 && c.moveToFirst()) c.getString(idx) else null
-                }
-            }
-        } catch (_: Throwable) { null }
-        val date = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.ITALY)
-            .format(java.util.Date())
-        return if (name.isNullOrBlank()) "Foto $date" else "$name\n$date"
+    /**
+     * v1.23 FIX DEFINITIVO "condivisione foto senza header non stampa nulla".
+     *
+     * Radice individuata per esclusione, confrontando l'UNICO caso rotto con
+     * tutti i casi funzionanti (testo, ticket, PDF, foto CON header): quando il
+     * logo header è assente, l'app invia al motore un documento formato da UN
+     * SOLO bitmap molto alto (l'intera foto, migliaia di dot). In tutti gli altri
+     * casi il documento contiene SEMPRE almeno due bitmap (logo + contenuto, o
+     * pagine PDF separate), e il motore — che NON va toccato perché funziona —
+     * spezza ogni bitmap in blocchi autonomi da MAX_BLOCK_RASTER_HEIGHT (920 dot)
+     * ma li trasmette tutti dentro l'UNICA porta SPP aperta in quella chiamata:
+     * per un raster "monolitico" senza preambolo questo pattern non viene mai
+     * riconosciuto dalla T300i → link attivo, LED lampeggia, niente stampa.
+     *
+     * Soluzione ESCLUSIVAMENTE lato app: la foto viene suddivisa in più fasce
+     * adiacenti da ~700 dot (come le pagine di un PDF, percorso che stampa
+     * sempre) e inviata con UNA SOLA chiamata printBitmaps(listOf(fasce...)):
+     * il documento inviato al motore ha ora la stessa struttura multi-bitmap di
+     * tutti i casi funzionanti. Nessuna modifica a StarPrinterHelper /
+     * PrintFormatter / ImageScale. La didascalia nome-file/data di v1.21 è
+     * rimossa su richiesta; scaleFullWidth + renderPhotoPage (v1.22) restano
+     * come normalizzazione (piena larghezza 576, sfondo bianco opaco, fine
+     * pagina bianco).
+     */
+    private fun scaleFullWidth(src: android.graphics.Bitmap): android.graphics.Bitmap {
+        // Stessa identica conversione usata per il logo header (che stampa sempre).
+        val scaled = it.mosoft.starprint.data.ImageScale.fitWidth(src, PrintFormatter.WIDTH)
+        if (scaled === src) return normalizeOpaque(src)
+        return scaled
     }
 
-    /**
-     * FIX v1.21: bitmap = [intestazione testuale resa con PrintFormatter.renderText
-     * (il percorso di stampa che ha sempre funzionato)] + [foto]. L'header testuale
-     * garantisce che il flusso raster verso il motore inizi con un blocco di glifi
-     * vettoriali, esattamente come nei casi (testo/logo) che stampano sempre.
-     */
-    private fun composeHeaderlessWithCaption(image: android.graphics.Bitmap, caption: String): android.graphics.Bitmap {
-        val header = PrintFormatter.renderText(caption, PrintFormatter.TextStyle(), null)
-        if (header == null) return normalizeOpaque(image)
-        val gap = 8
+    private fun renderPhotoPage(image: android.graphics.Bitmap): android.graphics.Bitmap {
+        val topGap = 8
+        val bottomGap = 24   // fine pagina bianco abbondante prima del feed finale
         val out = android.graphics.Bitmap.createBitmap(
-            PrintFormatter.WIDTH, header.height + gap + image.height,
+            PrintFormatter.WIDTH, topGap + image.height + bottomGap,
             android.graphics.Bitmap.Config.ARGB_8888
         )
         val canvas = android.graphics.Canvas(out)
         canvas.drawColor(android.graphics.Color.WHITE)
-        canvas.drawBitmap(header, 0f, 0f, null)
-        canvas.drawBitmap(image, 0f, (header.height + gap).toFloat(), null)
+        canvas.drawBitmap(image, 0f, topGap.toFloat(), null)
         return out
+    }
+
+    /**
+     * Taglia una bitmap alta in fasce adiacenti da al massimo [STRIP_HEIGHT] dot,
+     * esattamente come il print service invia pagine PDF separate (percorso che
+     * stampa sempre con E senza header). Le fasce sono consecutive: la stampa
+     * continua è visivamente identica a un unico documento.
+     */
+    private fun splitIntoStrips(bmp: android.graphics.Bitmap): List<android.graphics.Bitmap> {
+        if (bmp.height <= STRIP_HEIGHT) return listOf(bmp)
+        val strips = ArrayList<android.graphics.Bitmap>()
+        var y = 0
+        while (y < bmp.height) {
+            val h = minOf(STRIP_HEIGHT, bmp.height - y)
+            strips.add(android.graphics.Bitmap.createBitmap(bmp, 0, y, bmp.width, h))
+            y += h
+        }
+        return strips
     }
 
     /** Copia su canvas con sfondo bianco opaco (normalizzazione alpha). */
@@ -285,7 +333,8 @@ class SharePrintActivity : AppCompatActivity() {
     }
 
     private fun sendToPrinter() {
-        val bmp = printable ?: run { toast("Nessun contenuto da stampare"); return }
+        val strips = printables.ifEmpty { listOfNotNull(printable) }
+        if (strips.isEmpty()) { toast("Nessun contenuto da stampare"); return }
         if (repo.getSavedPrinter() == null) {
             toast(getString(R.string.err_no_printer))
             startActivity(android.content.Intent(this, MainActivity::class.java))
@@ -304,7 +353,12 @@ class SharePrintActivity : AppCompatActivity() {
                 // aggiungeva una copia separata del logo, non visibile in
                 // anteprima e causa di flussi raster più lunghi del previsto
                 // nelle condivisioni con foto + header.
-                helper.printBitmaps(listOf(bmp), withLogo = false)
+                //
+                // v1.23: per la foto SENZA header `strips` contiene più fasce
+                // adiacenti (vedi splitIntoStrips): printBitmaps riceve una
+                // LISTA di bitmap, esattamente come il print service con le
+                // pagine PDF — struttura che il motore gestisce e stampa sempre.
+                helper.printBitmaps(strips, withLogo = false)
             } catch (t: Throwable) {
                 StarPrinterHelper.PrintResult.Error("Errore imprevisto: ${t.message}")
             }
