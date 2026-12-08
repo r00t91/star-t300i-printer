@@ -61,10 +61,34 @@ class SharePrintActivity : AppCompatActivity() {
                 PrintFormatter.renderText(text, PrintFormatter.TextStyle(), logo)
             }
             mime.startsWith("image/") -> {
-                val uri =
+                // FIX v1.19: le condivisioni di immagine possono contenere PIU'
+                // stream (EXTRA_STREAM singola o EXTRA_STREAMS array: galleria
+                // con selezione multipla, app di messaggistica, mail…). In
+                // v1.18 si leggeva SOLO EXTRA_STREAM: quando l'app sorgente
+                // passava solo l'array (molto comune) la bitmap restava null e
+                // il pulsante stampa veniva disabilitato → nessuna chiamata al
+                // motore, quindi stampante che "lampeggia" (link BT attivo) ma
+                // niente stampa. Ora si raccolgono TUTTI gli stream disponibili.
+                val uris = ArrayList<Uri>()
+                intent.getParcelableArrayExtra(android.content.Intent.EXTRA_STREAM)?.forEach { p ->
+                    (p as? Uri)?.let { uris.add(it) }
+                }
+                if (uris.isEmpty()) {
                     intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, Uri::class.java)
-                if (uri == null) null else loadBitmap(uri)?.let { src ->
-                    composeWithLogo(PrintFormatter.fitImage(src), logo)
+                        ?.let { uris.add(it) }
+                }
+                if (uris.isEmpty()) {
+                    intent.getStringArrayExtra(android.content.Intent.EXTRA_STREAM)?.forEach { s ->
+                        Uri.parse(s).let { uris.add(it) }
+                    }
+                }
+                if (uris.isEmpty()) null else {
+                    // Compone tutte le foto caricate (una sotto l'altra) e poi
+                    // applica l'eventuale logo header in testa, come per il testo.
+                    val images = uris.mapNotNull { u -> loadBitmap(u)?.let { PrintFormatter.fitImage(it) } }
+                    if (images.isEmpty()) null
+                    else if (images.size == 1) composeWithLogo(images[0], logo)
+                    else composeWithLogo(stackVertically(images), logo)
                 }
             }
             else -> null
@@ -79,9 +103,41 @@ class SharePrintActivity : AppCompatActivity() {
         }
     }
 
+    /** Impila più bitmap a 576px una sotto l'altra con un piccolo gap. */
+    private fun stackVertically(images: List<android.graphics.Bitmap>): android.graphics.Bitmap {
+        if (images.size == 1) return images[0]
+        val gap = 8
+        val totalH = images.sumOf { it.height } + gap * (images.size - 1)
+        val out = android.graphics.Bitmap.createBitmap(
+            PrintFormatter.WIDTH, totalH, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(out)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        var y = 0f
+        for (img in images) {
+            canvas.drawBitmap(img, 0f, y.toFloat(), null)
+            y += img.height + gap
+        }
+        return out
+    }
+
+    /**
+     * FIX v1.19: decode robusto della foto condivisa. In v1.18 un semplice
+     * BitmapFactory.decodeStream senza inSampleSize: una foto ad alta
+     * risoluzione (4000x3000 ≈ 48 MB di ARGB_8888) poteva fallire (null) o,
+     * quando passava, produrre un flusso raster lunghissimo che il percorso
+     * "foto pura" non gestiva bene. Ora si limita la dimensione caricata a
+     * ~2000 px sul lato maggiore (la resa finale è comunque 576 dot).
+     */
     private fun loadBitmap(uri: Uri): android.graphics.Bitmap? = try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
+        while (maxSide / sample > 2000 && sample < 16) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         contentResolver.openInputStream(uri)?.use { ins ->
-            BitmapFactory.decodeStream(ins)
+            BitmapFactory.decodeStream(ins, null, opts)
         }
     } catch (_: Throwable) {
         null
