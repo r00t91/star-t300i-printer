@@ -50,7 +50,6 @@
     <string name="scanning">Scansione in corso…</string>
     <string name="section_logo">Logo header</string>
     <string name="section_printer">Stampante Bluetooth</string>
-    <string name="section_streaming">Modalità streaming dati</string>
     <string name="section_test">Test</string>
     <string name="section_text">Stampa testo formattato</string>
     <string name="select_printer">Seleziona stampante</string>
@@ -64,11 +63,6 @@
     <string name="size_small">Piccola</string>
     <string name="size_xlarge">Molto grande</string>
     <string name="status_ok">Collegamento riuscito</string>
-    <string name="streaming_desc">Come vengono inviati i dati alla stampante durante la stampa.</string>
-    <string name="streaming_overall">Streaming Complessivo</string>
-    <string name="streaming_overall_hint">Metodo precedente (v1.18): tutti i dati sono preparati prima dell\'invio. Avvio più lento sui contenuti lunghi, ma trasmissione unica; usare se il progressivo dà problemi.</string>
-    <string name="streaming_progressive">Streaming Progressivo</string>
-    <string name="streaming_progressive_hint">Consigliato: la stampa inizia subito, i dati vengono preparati e inviati blocchi per blocchi.</string>
     <string name="test_connection">Test connessione / Stampa test</string>
     <string name="underline">Sottolineato</string>
     <style name="FieldLabel" parent="TextAppearance.Material3.BodyMedium">

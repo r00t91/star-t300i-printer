@@ -1,126 +1,122 @@
 [
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_bg_card.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/bg_card.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-xxxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-xhdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-xhdpi/ic_launcher_round.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/layout_item_spinner.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/layout/item_spinner.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-xxxhdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-xxxhdpi/ic_launcher_round.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/layout_activity_main.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/layout/activity_main.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/xml_printservice.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/xml/printservice.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-xxhdpi_ic_launcher_round.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-xxhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_bolt_blue.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_bolt_blue.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_bg_header_gradient.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/bg_header_gradient.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-xxxhdpi_ic_launcher.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-xxxhdpi/ic_launcher.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/xml_device_filter.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/xml/device_filter.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/layout_activity_share_print.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/activity_share_print.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_image_blue.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_image_blue.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_image_blue.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_image_blue.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_text_blue.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_text_blue.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/layout_view_action_card.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/layout/view_action_card.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/layout_dialog_printer_selection.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/dialog_printer_selection.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-xxxhdpi/ic_launcher.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_edit_blue.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_edit_blue.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_launcher_foreground.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-mdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-mdpi/ic_launcher_round.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-xxhdpi/ic_launcher.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/xml_device_filter.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/xml/device_filter.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_launcher_background.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_launcher_background.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-xxhdpi_ic_launcher.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-xxhdpi/ic_launcher.png"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-anydpi-v26/ic_launcher.xml"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_bg_header_gradient.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/bg_header_gradient.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-mdpi_ic_launcher.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-mdpi/ic_launcher.png"
     },
     {
         "merged": "it.mosoft.starprint.app-debug-41:/layout_activity_settings.xml.flat",
         "source": "it.mosoft.starprint.app-main-43:/layout/activity_settings.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-xhdpi_ic_launcher.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-xhdpi/ic_launcher.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/xml_printservice.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/xml/printservice.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/layout_item_spinner.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/item_spinner.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_printer_blue.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_printer_blue.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/layout_activity_main.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/activity_main.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_arrow_back_white.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_arrow_back_white.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_printer_blue.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_printer_blue.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/layout_activity_share_print.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/layout/activity_share_print.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-hdpi_ic_launcher.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-hdpi/ic_launcher.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-mdpi_ic_launcher_round.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-mdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-hdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-hdpi/ic_launcher_round.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-xhdpi_ic_launcher_round.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-xhdpi/ic_launcher_round.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-xxhdpi_ic_launcher_round.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-xxhdpi/ic_launcher_round.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/layout_view_action_card.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/view_action_card.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_bg_card.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/bg_card.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-anydpi-v26/ic_launcher_round.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_bolt_blue.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_bolt_blue.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_arrow_back_white.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_arrow_back_white.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-xhdpi_ic_launcher.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-xhdpi/ic_launcher.png"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/layout_activity_settings.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/activity_settings.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_text_blue.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_text_blue.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/mipmap-mdpi_ic_launcher.png.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/mipmap-mdpi/ic_launcher.png"
+        "merged": "it.mosoft.starprint.app-debug-41:/layout_dialog_printer_selection.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/layout/dialog_printer_selection.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_launcher_foreground.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_launcher_foreground.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/drawable_ic_edit_blue.xml.flat",
+        "source": "it.mosoft.starprint.app-main-43:/drawable/ic_edit_blue.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-debug-41:/drawable_ic_launcher_background.xml.flat",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/drawable/ic_launcher_background.xml"
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-hdpi_ic_launcher.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-hdpi/ic_launcher.png"
+    },
+    {
+        "merged": "it.mosoft.starprint.app-debug-41:/mipmap-hdpi_ic_launcher_round.png.flat",
+        "source": "it.mosoft.starprint.app-main-43:/mipmap-hdpi/ic_launcher_round.png"
     }
 ]

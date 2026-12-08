@@ -6,8 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -47,15 +45,6 @@ public final class ActivitySettingsBinding implements ViewBinding {
   public final ProgressBar progress;
 
   @NonNull
-  public final RadioButton rbStreamingOverall;
-
-  @NonNull
-  public final RadioButton rbStreamingProgressive;
-
-  @NonNull
-  public final RadioGroup rgStreamingMode;
-
-  @NonNull
   public final MaterialToolbar toolbar;
 
   @NonNull
@@ -68,9 +57,8 @@ public final class ActivitySettingsBinding implements ViewBinding {
       @NonNull MaterialButton btnChooseLogo, @NonNull MaterialButton btnRemoveLogo,
       @NonNull MaterialButton btnRestoreDefaultLogo, @NonNull MaterialButton btnTestPrint,
       @NonNull ViewActionCardBinding cardPrinter, @NonNull ImageView ivLogoPreview,
-      @NonNull ProgressBar progress, @NonNull RadioButton rbStreamingOverall,
-      @NonNull RadioButton rbStreamingProgressive, @NonNull RadioGroup rgStreamingMode,
-      @NonNull MaterialToolbar toolbar, @NonNull TextView tvBusy, @NonNull TextView tvLogoState) {
+      @NonNull ProgressBar progress, @NonNull MaterialToolbar toolbar, @NonNull TextView tvBusy,
+      @NonNull TextView tvLogoState) {
     this.rootView = rootView;
     this.btnChooseLogo = btnChooseLogo;
     this.btnRemoveLogo = btnRemoveLogo;
@@ -79,9 +67,6 @@ public final class ActivitySettingsBinding implements ViewBinding {
     this.cardPrinter = cardPrinter;
     this.ivLogoPreview = ivLogoPreview;
     this.progress = progress;
-    this.rbStreamingOverall = rbStreamingOverall;
-    this.rbStreamingProgressive = rbStreamingProgressive;
-    this.rgStreamingMode = rgStreamingMode;
     this.toolbar = toolbar;
     this.tvBusy = tvBusy;
     this.tvLogoState = tvLogoState;
@@ -157,24 +142,6 @@ public final class ActivitySettingsBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.rbStreamingOverall;
-      RadioButton rbStreamingOverall = ViewBindings.findChildViewById(rootView, id);
-      if (rbStreamingOverall == null) {
-        break missingId;
-      }
-
-      id = R.id.rbStreamingProgressive;
-      RadioButton rbStreamingProgressive = ViewBindings.findChildViewById(rootView, id);
-      if (rbStreamingProgressive == null) {
-        break missingId;
-      }
-
-      id = R.id.rgStreamingMode;
-      RadioGroup rgStreamingMode = ViewBindings.findChildViewById(rootView, id);
-      if (rgStreamingMode == null) {
-        break missingId;
-      }
-
       id = R.id.toolbar;
       MaterialToolbar toolbar = ViewBindings.findChildViewById(rootView, id);
       if (toolbar == null) {
@@ -195,8 +162,7 @@ public final class ActivitySettingsBinding implements ViewBinding {
 
       return new ActivitySettingsBinding((CoordinatorLayout) rootView, btnChooseLogo, btnRemoveLogo,
           btnRestoreDefaultLogo, btnTestPrint, binding_cardPrinter, ivLogoPreview, progress,
-          rbStreamingOverall, rbStreamingProgressive, rgStreamingMode, toolbar, tvBusy,
-          tvLogoState);
+          toolbar, tvBusy, tvLogoState);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

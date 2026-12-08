@@ -36,10 +36,7 @@ id progressShare
 id rbCenter
 id rbLeft
 id rbRight
-id rbStreamingOverall
-id rbStreamingProgressive
 id rgAlign
-id rgStreamingMode
 id spFont
 id spSize
 id svPreview
@@ -112,7 +109,6 @@ string scan_results
 string scanning
 string section_logo
 string section_printer
-string section_streaming
 string section_test
 string section_text
 string select_printer
@@ -126,11 +122,6 @@ string size_normal
 string size_small
 string size_xlarge
 string status_ok
-string streaming_desc
-string streaming_overall
-string streaming_overall_hint
-string streaming_progressive
-string streaming_progressive_hint
 string test_connection
 string underline
 style FieldLabel

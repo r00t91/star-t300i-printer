@@ -1,30 +1,26 @@
 [
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeDebugResources-40:/layout/activity_main.xml",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/activity_main.xml"
+        "merged": "it.mosoft.starprint.app-mergeDebugResources-40:/layout/activity_main.xml",
+        "source": "it.mosoft.starprint.app-main-43:/layout/activity_main.xml"
+    },
+    {
+        "merged": "it.mosoft.starprint.app-mergeDebugResources-40:/layout/dialog_printer_selection.xml",
+        "source": "it.mosoft.starprint.app-main-43:/layout/dialog_printer_selection.xml"
     },
     {
         "merged": "it.mosoft.starprint.app-mergeDebugResources-40:/layout/activity_settings.xml",
         "source": "it.mosoft.starprint.app-main-43:/layout/activity_settings.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeDebugResources-40:/layout/activity_settings.xml",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/activity_settings.xml"
+        "merged": "it.mosoft.starprint.app-mergeDebugResources-40:/layout/activity_share_print.xml",
+        "source": "it.mosoft.starprint.app-main-43:/layout/activity_share_print.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeDebugResources-40:/layout/dialog_printer_selection.xml",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/dialog_printer_selection.xml"
+        "merged": "it.mosoft.starprint.app-mergeDebugResources-40:/layout/view_action_card.xml",
+        "source": "it.mosoft.starprint.app-main-43:/layout/view_action_card.xml"
     },
     {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeDebugResources-40:/layout/activity_share_print.xml",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/activity_share_print.xml"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeDebugResources-40:/layout/item_spinner.xml",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/item_spinner.xml"
-    },
-    {
-        "merged": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-mergeDebugResources-40:/layout/view_action_card.xml",
-        "source": "/root/.gradle/daemon/8.7/it.mosoft.starprint.app-main-43:/layout/view_action_card.xml"
+        "merged": "it.mosoft.starprint.app-mergeDebugResources-40:/layout/item_spinner.xml",
+        "source": "it.mosoft.starprint.app-main-43:/layout/item_spinner.xml"
     }
 ]

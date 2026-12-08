@@ -3574,14 +3574,11 @@ id ratio
 id rbCenter
 id rbLeft
 id rbRight
-id rbStreamingOverall
-id rbStreamingProgressive
 id rectangles
 id recycler_view
 id report_drawn
 id reverseSawtooth
 id rgAlign
-id rgStreamingMode
 id right
 id rightToLeft
 id right_icon
@@ -4179,7 +4176,6 @@ string searchview_clear_text_content_description
 string searchview_navigation_content_description
 string section_logo
 string section_printer
-string section_streaming
 string section_test
 string section_text
 string select_printer
@@ -4196,11 +4192,6 @@ string size_small
 string size_xlarge
 string status_bar_notification_info_overflow
 string status_ok
-string streaming_desc
-string streaming_overall
-string streaming_overall_hint
-string streaming_progressive
-string streaming_progressive_hint
 string summary_collapsed_preference_list
 string test_connection
 string underline
